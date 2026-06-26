@@ -51,17 +51,21 @@ class _SignInScreenState extends State<SignInScreen> {
                   icon: const Icon(Icons.arrow_back, size: 18),
                 ),
               ),
-              const SizedBox(height: 44),
+              const SizedBox(height: 52),
               const Text(
                 'Hello Again!',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
               const Text(
                 "Welcome Back, You've Been Missed!",
-                style: TextStyle(color: Color(0xff8E8E93), fontSize: 11),
+                style: TextStyle(
+                  color: Color(0xff8E8E93),
+                  fontSize: 14,
+                  height: 1.4,
+                ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 34),
               _AuthInput(
                 controller: _emailController,
                 label: 'Email Address',
@@ -70,7 +74,8 @@ class _SignInScreenState extends State<SignInScreen> {
                 validator: (value) {
                   final text = value?.trim() ?? '';
                   if (text.isEmpty) return 'Email is required';
-                  if (!_isValidEmail(text)) return 'Enter a valid email address';
+                  if (!_isValidEmail(text))
+                    return 'Enter a valid email address';
                   return null;
                 },
               ),
@@ -95,7 +100,8 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                 ),
                 validator: (value) {
-                  if ((value ?? '').trim().isEmpty) return 'Password is required';
+                  if ((value ?? '').trim().isEmpty)
+                    return 'Password is required';
                   if ((value ?? '').trim().length < 6) {
                     return 'Password must be at least 6 characters';
                   }
@@ -107,8 +113,11 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: TextButton(
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
-                    foregroundColor: const Color(0xff8E8E93),
-                    textStyle: const TextStyle(fontSize: 10),
+                    foregroundColor: const Color.fromARGB(255, 183, 183, 255),
+                    textStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   onPressed: () {
                     Navigator.push(
@@ -134,19 +143,38 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
               const SizedBox(height: 10),
               Center(
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    foregroundColor: const Color(0xff8E8E93),
-                    textStyle: const TextStyle(fontSize: 10),
-                  ),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
-                    );
-                  },
-                  child: const Text("Don't Have An Account? Sign Up For Free"),
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    const Text(
+                      "Don't Have An Account? ",
+                      style: TextStyle(
+                        color: Color(0xff8E8E93),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        foregroundColor: const Color.fromARGB(255, 183, 183, 255),
+                        textStyle: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SignUpScreen(),
+                          ),
+                        );
+                      },
+                      child: const Text('Sign Up For Free'),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -183,7 +211,11 @@ class _AuthInput extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Color(0xff333333),
+          ),
         ),
         const SizedBox(height: 8),
         TextFormField(
@@ -191,19 +223,19 @@ class _AuthInput extends StatelessWidget {
           obscureText: obscureText,
           keyboardType: keyboardType,
           validator: validator,
-          style: const TextStyle(fontSize: 11),
+          style: const TextStyle(fontSize: 14, color: Color(0xff1F1F1F)),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Color(0xff222222), fontSize: 10),
+            hintStyle: const TextStyle(color: Color(0xff9B9B9B), fontSize: 14),
             filled: true,
             fillColor: const Color(0xffF1F3F6),
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 13,
+              horizontal: 16,
+              vertical: 16,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide.none,
             ),
             suffixIcon: suffixIcon,
@@ -230,9 +262,9 @@ class _AuthButton extends StatelessWidget {
           backgroundColor: const Color(0xff69A1E7),
           foregroundColor: Colors.white,
           elevation: 0,
-          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(24),
           ),
         ),
         onPressed: onPressed,

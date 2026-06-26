@@ -44,17 +44,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   icon: const Icon(Icons.arrow_back, size: 18),
                 ),
               ),
-              const SizedBox(height: 78),
+              const SizedBox(height: 62),
               const Text(
                 'Recovery Password',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               const Text(
                 'Please Enter Your Email Address To Receive a Verification Code',
-                style: TextStyle(color: Color(0xff8E8E93), fontSize: 9),
+                style: TextStyle(
+                  color: Color(0xff8E8E93),
+                  fontSize: 14,
+                  height: 1.4,
+                ),
               ),
-              const SizedBox(height: 44),
+              const SizedBox(height: 34),
               _AuthInput(
                 controller: _emailController,
                 label: 'Email Address',
@@ -63,7 +67,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 validator: (value) {
                   final text = value?.trim() ?? '';
                   if (text.isEmpty) return 'Email is required';
-                  if (!_isValidEmail(text)) return 'Enter a valid email address';
+                  if (!_isValidEmail(text))
+                    return 'Enter a valid email address';
                   return null;
                 },
               ),
@@ -110,26 +115,30 @@ class _AuthInput extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Color(0xff333333),
+          ),
         ),
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
           validator: validator,
-          style: const TextStyle(fontSize: 11),
+          style: const TextStyle(fontSize: 14, color: Color(0xff1F1F1F)),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Color(0xff222222), fontSize: 10),
+            hintStyle: const TextStyle(color: Color(0xff9B9B9B), fontSize: 14),
             filled: true,
             fillColor: const Color(0xffF1F3F6),
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 13,
+              horizontal: 16,
+              vertical: 16,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide.none,
             ),
           ),
@@ -155,9 +164,9 @@ class _AuthButton extends StatelessWidget {
           backgroundColor: const Color(0xff69A1E7),
           foregroundColor: Colors.white,
           elevation: 0,
-          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(24),
           ),
         ),
         onPressed: onPressed,
