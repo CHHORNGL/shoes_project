@@ -7,8 +7,13 @@ import 'sign_in_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
   final bool redirectToOnboarding;
+  final bool showBackButton;
 
-  const SignUpScreen({super.key, this.redirectToOnboarding = true});
+  const SignUpScreen({
+    super.key,
+    this.redirectToOnboarding = true,
+    this.showBackButton = true,
+  });
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -43,19 +48,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(22, 10, 22, 24),
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                  visualDensity: VisualDensity.compact,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
+              if (widget.showBackButton)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.arrow_back, size: 18),
                   ),
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back, size: 18),
                 ),
-              ),
               const SizedBox(height: 52),
               const Text(
                 'Create Account',

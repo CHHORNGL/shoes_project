@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../state/app_store.dart';
 import '../auth/sign_in_screen.dart';
 import '../cart/cart_screen.dart';
 import '../main_screen.dart';
@@ -119,10 +121,16 @@ class SideMenu extends StatelessWidget {
               icon: Icons.logout_outlined,
               iconColor: Colors.black87,
               title: "Sign Out",
-              onTap: () {
+              onTap: () async {
+                await context.read<AppStore>().logout();
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(builder: (_) => const SignInScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const SignInScreen(
+                      redirectToOnboarding: false,
+                      showBackButton: false,
+                    ),
+                  ),
                   (route) => false,
                 );
               },

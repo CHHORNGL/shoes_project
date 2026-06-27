@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/order_item.dart';
+import '../../services/payment_service.dart';
 import '../../state/app_store.dart';
 import '../auth/sign_in_screen.dart';
 import '../auth/sign_up_screen.dart';
@@ -19,7 +20,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   late final TextEditingController _emailController;
   late final TextEditingController _phoneController;
   late final TextEditingController _addressController;
-  String _selectedPaymentMethod = 'ABA Pay';
+  PaymentMethod _selectedPaymentMethod = PaymentMethod.abaPay;
+  bool _isProcessing = false;
 
   @override
   void initState() {
@@ -125,28 +127,30 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
                 child: Column(
                   children: [
-                    RadioListTile<String>(
-                      value: 'ABA Pay',
+                    RadioListTile<PaymentMethod>(
+                      value: PaymentMethod.abaPay,
                       groupValue: _selectedPaymentMethod,
                       activeColor: Colors.blue,
-                      title: const Text('ABA Pay'),
+                      title: Text(PaymentMethod.abaPay.displayName),
                       subtitle: const Text('ABA Mobile Wallet / Wing'),
                       onChanged: (value) {
+                        if (value == null) return;
                         setState(() {
-                          _selectedPaymentMethod = value!;
+                          _selectedPaymentMethod = value;
                         });
                       },
                     ),
                     const Divider(height: 1),
-                    RadioListTile<String>(
-                      value: 'ACLEDA',
+                    RadioListTile<PaymentMethod>(
+                      value: PaymentMethod.acleda,
                       groupValue: _selectedPaymentMethod,
                       activeColor: Colors.blue,
-                      title: const Text('ACLEDA'),
+                      title: Text(PaymentMethod.acleda.displayName),
                       subtitle: const Text('ACLEDA Mobile Banking'),
                       onChanged: (value) {
+                        if (value == null) return;
                         setState(() {
-                          _selectedPaymentMethod = value!;
+                          _selectedPaymentMethod = value;
                         });
                       },
                     ),
@@ -163,9 +167,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 width: double.infinity,
                 height: 55,
                 child: ElevatedButton(
-                  onPressed: store.cartItems.isEmpty
+                  onPressed: store.cartItems.isEmpty || _isProcessing
                       ? null
-                      : () {
+                      : () async {
                           if (!_formKey.currentState!.validate()) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -177,15 +181,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             return;
                           }
 
-                          // Check if user is logged in
                           if (!store.isLoggedIn) {
                             _showAuthenticationDialog(context);
                             return;
                           }
 
-                          _processPayment(context, store, total);
+                          await _handlePayment(context, store, total);
                         },
-                  child: const Text('Payment'),
+                  child: _isProcessing
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text('Pay Now'),
                 ),
               ),
             ],
@@ -195,22 +207,61 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  void _processPayment(BuildContext context, AppStore store, double total) {
-    final OrderItem? order = store.placeCurrentCartOrder(totalPrice: total);
+  Future<void> _handlePayment(
+    BuildContext context,
+    AppStore store,
+    double total,
+  ) async {
+    setState(() => _isProcessing = true);
 
-    if (order == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Your cart is empty.')));
-      return;
+    try {
+      final paymentResult = await PaymentService.processPayment(
+        amount: total,
+        currency: 'USD',
+        paymentMethod: _selectedPaymentMethod,
+        email: _emailController.text.trim(),
+        phone: _phoneController.text.trim(),
+        address: _addressController.text.trim(),
+      );
+
+      if (!paymentResult.success) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(paymentResult.message)));
+        }
+        return;
+      }
+
+      final OrderItem? order = store.placeCurrentCartOrder(totalPrice: total);
+      if (order == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('Your cart is empty.')));
+        }
+        return;
+      }
+
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PaymentSuccessScreen(orderId: order.id),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Payment failed: $error')));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isProcessing = false);
+      }
     }
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PaymentSuccessScreen(orderId: order.id),
-      ),
-    );
   }
 
   void _showAuthenticationDialog(BuildContext context) {
@@ -241,7 +292,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 final store = context.read<AppStore>();
                 final subtotal = store.totalPrice();
                 const double shipping = 20.90;
-                _processPayment(context, store, subtotal + shipping);
+                await _handlePayment(context, store, subtotal + shipping);
               }
             },
             child: const Text('Create Account'),
@@ -261,7 +312,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 final store = context.read<AppStore>();
                 final subtotal = store.totalPrice();
                 const double shipping = 20.90;
-                _processPayment(context, store, subtotal + shipping);
+                await _handlePayment(context, store, subtotal + shipping);
               }
             },
             child: const Text('Sign In'),
