@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../state/app_store.dart';
+import '../onboarding/onboard_1.dart';
 import 'sign_in_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+  final bool redirectToOnboarding;
+
+  const SignUpScreen({super.key, this.redirectToOnboarding = true});
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -124,17 +129,25 @@ class _SignUpScreenState extends State<SignUpScreen> {
               const SizedBox(height: 30),
               _AuthButton(
                 text: 'Create Account',
-                onPressed: () {
+                onPressed: () async {
                   if (!_formKey.currentState!.validate()) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Account created. Please sign in.'),
-                    ),
+
+                  // Store login info in AppStore
+                  await context.read<AppStore>().login(
+                    _emailController.text.trim(),
+                    _passwordController.text.trim(),
                   );
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SignInScreen()),
-                  );
+
+                  if (!mounted) return;
+
+                  if (widget.redirectToOnboarding) {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => const Onboard1()),
+                    );
+                  } else {
+                    Navigator.pop(context, true);
+                  }
                 },
               ),
               const SizedBox(height: 12),
@@ -154,7 +167,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     TextButton(
                       style: TextButton.styleFrom(
                         visualDensity: VisualDensity.compact,
-                        foregroundColor: const Color.fromARGB(255, 183, 183, 255),
+                        foregroundColor: const Color.fromARGB(
+                          255,
+                          183,
+                          183,
+                          255,
+                        ),
                         textStyle: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,

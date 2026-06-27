@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../main_screen.dart';
+import '../../state/app_store.dart';
+import '../onboarding/onboard_1.dart';
 import 'forgot_password_screen.dart';
 import 'sign_up_screen.dart';
 
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key});
+  final bool redirectToOnboarding;
+
+  const SignInScreen({super.key, this.redirectToOnboarding = true});
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -133,12 +137,25 @@ class _SignInScreenState extends State<SignInScreen> {
               const SizedBox(height: 6),
               _AuthButton(
                 text: 'Sign In',
-                onPressed: () {
+                onPressed: () async {
                   if (!_formKey.currentState!.validate()) return;
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const MainScreen()),
+
+                  // Store login info in AppStore
+                  await context.read<AppStore>().login(
+                    _emailController.text.trim(),
+                    _passwordController.text.trim(),
                   );
+
+                  if (!mounted) return;
+
+                  if (widget.redirectToOnboarding) {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => const Onboard1()),
+                    );
+                  } else {
+                    Navigator.pop(context, true);
+                  }
                 },
               ),
               const SizedBox(height: 10),
@@ -158,7 +175,12 @@ class _SignInScreenState extends State<SignInScreen> {
                     TextButton(
                       style: TextButton.styleFrom(
                         visualDensity: VisualDensity.compact,
-                        foregroundColor: const Color.fromARGB(255, 183, 183, 255),
+                        foregroundColor: const Color.fromARGB(
+                          255,
+                          183,
+                          183,
+                          255,
+                        ),
                         textStyle: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,

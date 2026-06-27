@@ -18,6 +18,8 @@ class AppStore extends ChangeNotifier {
   static const String _notificationsTodayKey = 'notifications_today';
   static const String _notificationsYesterdayKey = 'notifications_yesterday';
   static const String _favouritesKey = 'favourites';
+  static const String _isLoggedInKey = 'is_logged_in';
+  static const String _userEmailKey = 'user_email';
 
   SharedPreferences? _prefs;
 
@@ -27,11 +29,16 @@ class AppStore extends ChangeNotifier {
   final List<NotificationItem> _notificationsYesterday = [];
   final List<Shoe> _favourites = [];
 
+  bool _isLoggedIn = false;
+  String? _userEmail;
+
   List<CartItem> get cartItems => _cartItems;
   List<OrderItem> get orders => _orders;
   List<NotificationItem> get notificationsToday => _notificationsToday;
   List<NotificationItem> get notificationsYesterday => _notificationsYesterday;
   List<Shoe> get favourites => _favourites;
+  bool get isLoggedIn => _isLoggedIn;
+  String? get userEmail => _userEmail;
 
   OrderItem? get latestOrder => _orders.isEmpty ? null : _orders.first;
 
@@ -70,6 +77,26 @@ class AppStore extends ChangeNotifier {
       ..clear()
       ..addAll(_readList(_favouritesKey, Shoe.fromJson));
 
+    _isLoggedIn = _prefs?.getBool(_isLoggedInKey) ?? false;
+    _userEmail = _prefs?.getString(_userEmailKey);
+
+    notifyListeners();
+  }
+
+  Future<void> login(String email, String password) async {
+    // Add your authentication logic here
+    _isLoggedIn = true;
+    _userEmail = email;
+    await _prefs?.setBool(_isLoggedInKey, true);
+    await _prefs?.setString(_userEmailKey, email);
+    notifyListeners();
+  }
+
+  Future<void> logout() async {
+    _isLoggedIn = false;
+    _userEmail = null;
+    await _prefs?.setBool(_isLoggedInKey, false);
+    await _prefs?.remove(_userEmailKey);
     notifyListeners();
   }
 
@@ -160,8 +187,8 @@ class AppStore extends ChangeNotifier {
       (entry) => entry.id == item.id,
     );
     if (todayIndex != -1) {
-      _notificationsToday[todayIndex] =
-          _notificationsToday[todayIndex].copyWith(isRead: true);
+      _notificationsToday[todayIndex] = _notificationsToday[todayIndex]
+          .copyWith(isRead: true);
       _saveNotifications();
       return;
     }
@@ -186,8 +213,9 @@ class AppStore extends ChangeNotifier {
 
   void _addOrderNotification({required OrderItem order}) {
     final CartItem firstItem = order.items.first;
-    final String title =
-        order.totalItems == 1 ? 'Purchase Confirmed' : 'Order Confirmed';
+    final String title = order.totalItems == 1
+        ? 'Purchase Confirmed'
+        : 'Order Confirmed';
     final String subtitle = order.totalItems == 1
         ? '${firstItem.shoe.name} was purchased for \$${order.total.toStringAsFixed(2)}'
         : '${order.totalItems} items were purchased for \$${order.total.toStringAsFixed(2)}';
@@ -269,10 +297,7 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _writeList(
-    String key,
-    List<Map<String, dynamic>> value,
-  ) async {
+  Future<void> _writeList(String key, List<Map<String, dynamic>> value) async {
     _prefs ??= await SharedPreferences.getInstance();
     await _prefs!.setString(key, jsonEncode(value));
   }

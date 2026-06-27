@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../models/order_item.dart';
 import '../../state/app_store.dart';
+import '../auth/sign_in_screen.dart';
+import '../auth/sign_up_screen.dart';
 import 'payment_success_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
@@ -17,6 +19,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   late final TextEditingController _emailController;
   late final TextEditingController _phoneController;
   late final TextEditingController _addressController;
+  String _selectedPaymentMethod = 'ABA Pay';
 
   @override
   void initState() {
@@ -75,7 +78,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 validator: (value) {
                   final text = value?.trim() ?? '';
                   if (text.isEmpty) return 'Email is required';
-                  if (!_isValidEmail(text)) return 'Enter a valid email address';
+                  if (!_isValidEmail(text))
+                    return 'Enter a valid email address';
                   return null;
                 },
               ),
@@ -108,6 +112,47 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   return null;
                 },
               ),
+              const SizedBox(height: 20),
+              const Text(
+                'Payment Method',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 10),
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xffF4F4F4),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  children: [
+                    RadioListTile<String>(
+                      value: 'ABA Pay',
+                      groupValue: _selectedPaymentMethod,
+                      activeColor: Colors.blue,
+                      title: const Text('ABA Pay'),
+                      subtitle: const Text('ABA Mobile Wallet / Wing'),
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedPaymentMethod = value!;
+                        });
+                      },
+                    ),
+                    const Divider(height: 1),
+                    RadioListTile<String>(
+                      value: 'ACLEDA',
+                      groupValue: _selectedPaymentMethod,
+                      activeColor: Colors.blue,
+                      title: const Text('ACLEDA'),
+                      subtitle: const Text('ACLEDA Mobile Banking'),
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedPaymentMethod = value!;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ),
               const Spacer(),
               priceRow('Subtotal', subtotal),
               priceRow('Shipping', shipping),
@@ -124,32 +169,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           if (!_formKey.currentState!.validate()) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('Please fix the checkout details.'),
+                                content: Text(
+                                  'Please fix the checkout details.',
+                                ),
                               ),
                             );
                             return;
                           }
 
-                          final OrderItem? order =
-                              context.read<AppStore>().placeCurrentCartOrder(
-                                    totalPrice: total,
-                                  );
-
-                          if (order == null) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Your cart is empty.'),
-                              ),
-                            );
+                          // Check if user is logged in
+                          if (!store.isLoggedIn) {
+                            _showAuthenticationDialog(context);
                             return;
                           }
 
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => PaymentSuccessScreen(orderId: order.id),
-                            ),
-                          );
+                          _processPayment(context, store, total);
                         },
                   child: const Text('Payment'),
                 ),
@@ -157,6 +191,82 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _processPayment(BuildContext context, AppStore store, double total) {
+    final OrderItem? order = store.placeCurrentCartOrder(totalPrice: total);
+
+    if (order == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Your cart is empty.')));
+      return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PaymentSuccessScreen(orderId: order.id),
+      ),
+    );
+  }
+
+  void _showAuthenticationDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: const Text('Login Required'),
+        content: const Text(
+          'To complete your purchase, please sign in or create an account.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              final bool? signedIn = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      const SignUpScreen(redirectToOnboarding: false),
+                ),
+              );
+
+              if (signedIn == true) {
+                final store = context.read<AppStore>();
+                final subtotal = store.totalPrice();
+                const double shipping = 20.90;
+                _processPayment(context, store, subtotal + shipping);
+              }
+            },
+            child: const Text('Create Account'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(dialogContext);
+              final bool? signedIn = await Navigator.push<bool>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      const SignInScreen(redirectToOnboarding: false),
+                ),
+              );
+
+              if (signedIn == true) {
+                final store = context.read<AppStore>();
+                final subtotal = store.totalPrice();
+                const double shipping = 20.90;
+                _processPayment(context, store, subtotal + shipping);
+              }
+            },
+            child: const Text('Sign In'),
+          ),
+        ],
       ),
     );
   }

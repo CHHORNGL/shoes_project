@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../auth/sign_in_screen.dart';
+import '../main_screen.dart';
 
 class Onboard3 extends StatelessWidget {
   const Onboard3({super.key});
@@ -29,10 +29,7 @@ class Onboard3 extends StatelessWidget {
 
               const Text(
                 "Style That Moves You",
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 10),
@@ -49,14 +46,14 @@ class Onboard3 extends StatelessWidget {
                 onPressed: () {
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const SignInScreen(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const MainScreen()),
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 40,
+                    vertical: 14,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),
                   ),
