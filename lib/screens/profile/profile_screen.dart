@@ -50,10 +50,10 @@ class ProfileScreen extends StatelessWidget {
 
             const SizedBox(height: 30),
 
-            buildField("Full Name", "CHEA CHEAVCHHORNG"),
+            buildField("Full Name", "KIBOYNHA"),
             const SizedBox(height: 16),
             buildField("Email Address",
-                "cheacheavchhorng@gmail.com"),
+                "Example@gmail.com"),
             const SizedBox(height: 16),
             buildField("Password", "********",
                 obscure: true),
