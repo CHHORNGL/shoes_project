@@ -29,7 +29,7 @@ class _SplashScreenState extends State<SplashScreen> {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/logo.jpg'),
+            image: AssetImage('assets/images/logo1.jpg'),
             fit: BoxFit.cover,
           ),
         ),
