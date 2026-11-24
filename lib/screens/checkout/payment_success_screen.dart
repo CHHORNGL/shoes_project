@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../main_screen.dart';
 
@@ -18,8 +19,8 @@ class PaymentSuccessScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(
-                Icons.inventory_2,
-                size: 120,
+                LucideIcons.packageCheck,
+                size: 100,
                 color: Colors.green,
               ),
               const SizedBox(height: 20),
@@ -37,21 +38,18 @@ class PaymentSuccessScreen extends StatelessWidget {
                 style: const TextStyle(color: Colors.grey),
               ),
               const SizedBox(height: 30),
-              SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const MainScreen(startIndex: 0),
-                      ),
-                      (route) => false,
-                    );
-                  },
-                  child: const Text('Back To Home'),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (_) => const MainScreen()),
+                    (route) => false,
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 50),
                 ),
+                child: const Text('Back to Home'),
               ),
             ],
           ),

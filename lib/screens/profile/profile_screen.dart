@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../main_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -10,7 +11,7 @@ class ProfileScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text("Profile"),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(LucideIcons.arrowLeft, size: 20),
           onPressed: () {
             Navigator.pushAndRemoveUntil(
               context,
@@ -24,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit),
+            icon: const Icon(LucideIcons.edit2, size: 20),
             onPressed: () {},
           )
         ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/notification_item.dart';
@@ -19,7 +20,7 @@ class NotificationsScreen extends StatelessWidget {
         title: const Text('Notifications'),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(LucideIcons.arrowLeft, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -92,6 +93,8 @@ class NotificationsScreen extends StatelessWidget {
                 item.image,
                 width: 50,
                 height: 50,
+                cacheWidth: 100,
+                cacheHeight: 100,
                 fit: BoxFit.cover,
               ),
             ),

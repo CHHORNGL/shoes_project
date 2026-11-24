@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/shoe.dart';
@@ -19,7 +20,7 @@ class BestSellerScreen extends StatelessWidget {
         title: const Text('Best Sellers'),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(LucideIcons.arrowLeft, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -58,7 +59,7 @@ class BestSellerScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Center(
-                              child: Image.asset(shoe.image),
+                              child: Image.asset(shoe.image, cacheWidth: 350),
                             ),
                           ),
                           const SizedBox(height: 6),

@@ -8,5 +8,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
 
     expect(find.byType(MaterialApp), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3));
   });
 }

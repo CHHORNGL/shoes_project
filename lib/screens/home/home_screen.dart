@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/shoe.dart';
@@ -19,7 +20,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
-    final store = context.watch<AppStore>();
     final shoeProvider = context.watch<ShoeProvider>();
     final shoes = shoeProvider.shoes;
 
@@ -36,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Builder(
                     builder: (context) => IconButton(
-                      icon: const Icon(Icons.grid_view),
+                      icon: const Icon(LucideIcons.layoutGrid, size: 20),
                       onPressed: () => Scaffold.of(context).openDrawer(),
                     ),
                   ),
@@ -48,7 +48,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       Row(
                         children: [
-                          Icon(Icons.location_on, size: 14, color: Colors.red),
+                          Icon(LucideIcons.mapPin, size: 14, color: Colors.red),
+                          SizedBox(width: 4),
                           Text(
                             'Phnom Penh, Cambodia',
                             style: TextStyle(fontWeight: FontWeight.bold),
@@ -58,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(Icons.notifications),
+                    icon: const Icon(LucideIcons.bell, size: 22),
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -104,7 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   child: Row(
                     children: const [
-                      Icon(Icons.search, color: Colors.grey),
+                      Icon(LucideIcons.search, size: 20, color: Colors.grey),
                       SizedBox(width: 10),
                       Text(
                         'Looking for shoes',
@@ -161,6 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         Center(
                                           child: Image.asset(
                                             shoe.image,
+                                            cacheWidth: 350,
                                             fit: BoxFit.contain,
                                           ),
                                         ),
@@ -174,12 +176,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                             child: CircleAvatar(
                                               radius: 18,
                                               backgroundColor: Colors.white,
-                                              child: Icon(
-                                                store.isFavourite(shoe)
-                                                    ? Icons.favorite
-                                                    : Icons.favorite_border,
-                                                color: Colors.red,
-                                                size: 20,
+                                              child: Selector<AppStore, bool>(
+                                                selector: (_, store) =>
+                                                    store.isFavourite(shoe),
+                                                builder: (context, isFav, _) {
+                                                  return Icon(
+                                                    isFav
+                                                        ? Icons.favorite
+                                                        : LucideIcons.heart,
+                                                    color: isFav
+                                                        ? Colors.red
+                                                        : const Color(0xff8E8E93),
+                                                    size: 18,
+                                                  );
+                                                },
                                               ),
                                             ),
                                           ),
@@ -207,8 +217,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                       IconButton(
                                         icon: const Icon(
-                                          Icons.add,
+                                          LucideIcons.plus,
                                           color: Colors.blue,
+                                          size: 20,
                                         ),
                                         onPressed: () {
                                           Navigator.push(

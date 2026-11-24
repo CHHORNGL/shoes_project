@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../state/app_store.dart';
@@ -49,7 +50,7 @@ class SideMenu extends StatelessWidget {
             ),
             const Divider(),
             menuItem(
-              icon: Icons.person,
+              icon: LucideIcons.user,
               title: "Profile",
               onTap: () {
                 Navigator.push(
@@ -59,7 +60,7 @@ class SideMenu extends StatelessWidget {
               },
             ),
             menuItem(
-              icon: Icons.home_filled,
+              icon: LucideIcons.home,
               title: "Home Page",
               onTap: () {
                 Navigator.pushAndRemoveUntil(
@@ -72,7 +73,7 @@ class SideMenu extends StatelessWidget {
               },
             ),
             menuItem(
-              icon: Icons.shopping_bag,
+              icon: LucideIcons.shoppingBag,
               title: "My Cart",
               onTap: () {
                 Navigator.push(
@@ -82,7 +83,7 @@ class SideMenu extends StatelessWidget {
               },
             ),
             menuItem(
-              icon: Icons.favorite,
+              icon: LucideIcons.heart,
               title: "Favorite",
               onTap: () {
                 Navigator.pushAndRemoveUntil(
@@ -95,7 +96,7 @@ class SideMenu extends StatelessWidget {
               },
             ),
             menuItem(
-              icon: Icons.inventory_2,
+              icon: LucideIcons.package,
               title: "Orders",
               onTap: () {
                 Navigator.push(
@@ -105,7 +106,7 @@ class SideMenu extends StatelessWidget {
               },
             ),
             menuItem(
-              icon: Icons.notifications,
+              icon: LucideIcons.bell,
               title: "Notifications",
               onTap: () {
                 Navigator.push(
@@ -118,7 +119,7 @@ class SideMenu extends StatelessWidget {
             ),
             const Spacer(),
             menuItem(
-              icon: Icons.logout_outlined,
+              icon: LucideIcons.logOut,
               iconColor: Colors.black87,
               title: "Sign Out",
               onTap: () async {

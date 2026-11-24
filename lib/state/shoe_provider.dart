@@ -6,25 +6,29 @@ import '../services/shoe_api_service.dart';
 
 class ShoeProvider extends ChangeNotifier {
   ShoeProvider({ShoeApiService? apiService})
-      : _apiService = apiService ?? ShoeApiService();
+      : _apiService = apiService ?? ShoeApiService(),
+        _shoes = getSeedShoes();
 
   final ShoeApiService _apiService;
-  final List<Shoe> _shoes = [];
+  final List<Shoe> _shoes;
 
   List<Shoe> get shoes => List.unmodifiable(_shoes);
   bool isLoading = false;
   String? errorMessage;
 
   Future<void> loadShoes() async {
-    isLoading = true;
+    if (_shoes.isEmpty) {
+      isLoading = true;
+      notifyListeners();
+    }
     errorMessage = null;
-    notifyListeners();
 
     try {
       final fetchedShoes = await _apiService.fetchShoes();
       _shoes
         ..clear()
         ..addAll(fetchedShoes);
+      errorMessage = null;
     } catch (_) {
       if (_shoes.isEmpty) {
         _shoes

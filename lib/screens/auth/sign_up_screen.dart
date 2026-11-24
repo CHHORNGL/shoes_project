@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../state/app_store.dart';
 import '../onboarding/onboard_1.dart';
-import 'sign_in_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
   final bool redirectToOnboarding;
@@ -59,7 +59,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       minHeight: 32,
                     ),
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back, size: 18),
+                    icon: const Icon(LucideIcons.arrowLeft, size: 18),
                   ),
                 ),
               const SizedBox(height: 52),
@@ -118,9 +118,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   },
                   icon: Icon(
                     _obscurePassword
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    size: 16,
+                        ? LucideIcons.eyeOff
+                        : LucideIcons.eye,
+                    size: 18,
                   ),
                 ),
                 validator: (value) {

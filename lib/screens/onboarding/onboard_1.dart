@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'onboard_2.dart';
 
 class Onboard1 extends StatelessWidget {
@@ -17,10 +18,11 @@ class Onboard1 extends StatelessWidget {
               Image.asset(
                 'assets/images/shoes1.webp',
                 height: 250,
+                cacheHeight: 500,
                 errorBuilder: (context, error, stackTrace) {
                   return const Icon(
-                    Icons.image_not_supported,
-                    size: 120,
+                    LucideIcons.imageOff,
+                    size: 100,
                     color: Colors.grey,
                   );
                 },

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/shoe.dart';
@@ -28,7 +29,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
       appBar: AppBar(
         title: const Text("Men's Shoes"),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(LucideIcons.arrowLeft, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -41,6 +42,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
               child: Image.asset(
                 widget.shoe.image,
                 height: 220,
+                cacheHeight: 440,
               ),
             ),
             const SizedBox(height: 20),

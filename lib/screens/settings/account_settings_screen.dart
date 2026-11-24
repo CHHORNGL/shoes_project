@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AccountSettingsScreen extends StatelessWidget {
   const AccountSettingsScreen({super.key});
@@ -10,15 +11,15 @@ class AccountSettingsScreen extends StatelessWidget {
       body: ListView(
         children: const [
           ListTile(
-            leading: Icon(Icons.notifications),
+            leading: Icon(LucideIcons.bell, color: Colors.blue),
             title: Text("Notification Settings"),
           ),
           ListTile(
-            leading: Icon(Icons.location_on),
+            leading: Icon(LucideIcons.mapPin, color: Colors.blue),
             title: Text("Shipping Address"),
           ),
           ListTile(
-            leading: Icon(Icons.payment),
+            leading: Icon(LucideIcons.creditCard, color: Colors.blue),
             title: Text("Payment Info"),
           ),
           Divider(),

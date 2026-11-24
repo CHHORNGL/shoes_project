@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/shoe.dart';
@@ -48,7 +49,7 @@ class _SearchScreenState extends State<SearchScreen> {
       appBar: AppBar(
         title: const Text('Search'),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(LucideIcons.arrowLeft, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -76,7 +77,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 controller: _controller,
                 onChanged: search,
                 decoration: const InputDecoration(
-                  icon: Icon(Icons.search),
+                  icon: Icon(LucideIcons.search, size: 20, color: Colors.grey),
                   hintText: 'Search Your Shoes',
                   border: InputBorder.none,
                 ),
@@ -119,8 +120,9 @@ class _SearchScreenState extends State<SearchScreen> {
                               title: Text(shoe.name),
                               subtitle: Text('\$${shoe.price}'),
                               trailing: const Icon(
-                                Icons.arrow_forward_ios,
-                                size: 16,
+                                LucideIcons.chevronRight,
+                                size: 18,
+                                color: Colors.grey,
                               ),
                               onTap: () {
                                 Navigator.push(

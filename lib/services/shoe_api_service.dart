@@ -12,7 +12,9 @@ class ShoeApiService {
   final String baseUrl;
 
   Future<List<Shoe>> fetchShoes() async {
-    final response = await http.get(Uri.parse('$baseUrl/shoes'));
+    final response = await http
+        .get(Uri.parse('$baseUrl/shoes'))
+        .timeout(const Duration(seconds: 3));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to fetch shoes');
@@ -25,16 +27,18 @@ class ShoeApiService {
   }
 
   Future<Shoe> addShoe(Shoe shoe) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/shoes'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'name': shoe.name,
-        'image': shoe.image,
-        'price': shoe.price,
-        'sizes': shoe.sizes.join(','),
-      }),
-    );
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/shoes'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'name': shoe.name,
+            'image': shoe.image,
+            'price': shoe.price,
+            'sizes': shoe.sizes.join(','),
+          }),
+        )
+        .timeout(const Duration(seconds: 3));
 
     if (response.statusCode != 200 && response.statusCode != 201) {
       throw Exception('Failed to add shoe');

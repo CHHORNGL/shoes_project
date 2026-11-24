@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/cart_item.dart';
 import '../../state/app_store.dart';
 import '../checkout/checkout_screen.dart';
-import '../main_screen.dart';
 
 class CartScreen extends StatefulWidget {
-  const CartScreen({super.key});
+  final VoidCallback? onBackToHome;
+  const CartScreen({super.key, this.onBackToHome});
 
   @override
   State<CartScreen> createState() => _CartScreenState();
@@ -49,15 +50,16 @@ class _CartScreenState extends State<CartScreen> {
       appBar: AppBar(
         title: const Text("My Cart"),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(LucideIcons.arrowLeft, size: 20),
           onPressed: () {
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const MainScreen(startIndex: 0),
-              ),
-              (route) => false,
-            );
+            if (widget.onBackToHome != null) {
+              widget.onBackToHome!();
+              return;
+            }
+
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
           },
         ),
       ),
@@ -92,7 +94,11 @@ class _CartScreenState extends State<CartScreen> {
                         ),
                         child: Row(
                           children: [
-                            Image.asset(item.shoe.image, width: 60),
+                            Image.asset(
+                              item.shoe.image,
+                              width: 60,
+                              cacheWidth: 120,
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -116,20 +122,21 @@ class _CartScreenState extends State<CartScreen> {
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.remove),
+                              icon: const Icon(LucideIcons.minus, size: 16),
                               onPressed: () =>
                                   context.read<AppStore>().decreaseQuantity(item),
                             ),
                             Text(item.quantity.toString()),
                             IconButton(
-                              icon: const Icon(Icons.add),
+                              icon: const Icon(LucideIcons.plus, size: 16),
                               onPressed: () =>
                                   context.read<AppStore>().increaseQuantity(item),
                             ),
                             IconButton(
                               icon: const Icon(
-                                Icons.delete,
+                                LucideIcons.trash2,
                                 color: Colors.red,
+                                size: 18,
                               ),
                               onPressed: () => showDeleteDialog(item),
                             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/order_item.dart';
@@ -56,7 +57,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         title: const Text('Checkout'),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(LucideIcons.arrowLeft, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -74,7 +75,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               const SizedBox(height: 10),
               _inputField(
                 controller: _emailController,
-                icon: Icons.email,
+                icon: LucideIcons.mail,
                 label: 'Email Address',
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
@@ -87,7 +88,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
               _inputField(
                 controller: _phoneController,
-                icon: Icons.phone,
+                icon: LucideIcons.phone,
                 label: 'Phone Number',
                 keyboardType: TextInputType.phone,
                 validator: (value) {
@@ -105,7 +106,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               const SizedBox(height: 10),
               _inputField(
                 controller: _addressController,
-                icon: Icons.location_on,
+                icon: LucideIcons.mapPin,
                 label: 'Shipping Address',
                 validator: (value) {
                   if ((value ?? '').trim().isEmpty) {

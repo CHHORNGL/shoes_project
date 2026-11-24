@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/shoe.dart';
@@ -19,7 +20,7 @@ class FavouriteScreen extends StatelessWidget {
       backgroundColor: Colors.white,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(LucideIcons.arrowLeft, size: 20),
           onPressed: () {
             if (onBackToHome != null) {
               onBackToHome!();
@@ -73,7 +74,12 @@ class FavouriteScreen extends StatelessWidget {
                           Expanded(
                             child: Stack(
                               children: [
-                                Center(child: Image.asset(shoe.image)),
+                                Center(
+                                  child: Image.asset(
+                                    shoe.image,
+                                    cacheWidth: 350,
+                                  ),
+                                ),
                                 Positioned(
                                   top: 0,
                                   right: 0,

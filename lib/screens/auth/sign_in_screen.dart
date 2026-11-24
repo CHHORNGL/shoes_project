@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../state/app_store.dart';
@@ -58,7 +59,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       minHeight: 32,
                     ),
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back, size: 18),
+                    icon: const Icon(LucideIcons.arrowLeft, size: 18),
                   ),
                 ),
               const SizedBox(height: 52),
@@ -104,9 +105,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   },
                   icon: Icon(
                     _obscurePassword
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    size: 16,
+                        ? LucideIcons.eyeOff
+                        : LucideIcons.eye,
+                    size: 18,
                   ),
                 ),
                 validator: (value) {
