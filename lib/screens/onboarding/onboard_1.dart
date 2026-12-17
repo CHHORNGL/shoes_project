@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'onboard_2.dart';
 
 class Onboard1 extends StatelessWidget {
@@ -21,7 +21,7 @@ class Onboard1 extends StatelessWidget {
                 cacheHeight: 500,
                 errorBuilder: (context, error, stackTrace) {
                   return const Icon(
-                    LucideIcons.imageOff,
+                    Icons.image_not_supported_outlined,
                     size: 100,
                     color: Colors.grey,
                   );
@@ -32,10 +32,7 @@ class Onboard1 extends StatelessWidget {
 
               const Text(
                 "Start Journey With Nike",
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 10),
@@ -52,14 +49,14 @@ class Onboard1 extends StatelessWidget {
                 onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const Onboard2(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const Onboard2()),
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 40,
+                    vertical: 14,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),
                   ),

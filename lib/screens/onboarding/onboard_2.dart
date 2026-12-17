@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'onboard_3.dart';
 
 class Onboard2 extends StatelessWidget {
@@ -20,7 +20,7 @@ class Onboard2 extends StatelessWidget {
                 cacheHeight: 500,
                 errorBuilder: (context, error, stackTrace) {
                   return const Icon(
-                    LucideIcons.imageOff,
+                    Icons.image_not_supported_outlined,
                     size: 100,
                     color: Colors.grey,
                   );
@@ -31,10 +31,7 @@ class Onboard2 extends StatelessWidget {
 
               const Text(
                 "Step Into the Latest Style",
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 10),
@@ -51,14 +48,14 @@ class Onboard2 extends StatelessWidget {
                 onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const Onboard3(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const Onboard3()),
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 40,
+                    vertical: 14,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),
                   ),

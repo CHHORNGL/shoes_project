@@ -1,173 +1,188 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/cart_item.dart';
+import '../../models/collection.dart';
 import '../../state/app_store.dart';
-import '../checkout/checkout_screen.dart';
+import '../../widgets/store_shell.dart';
+import '../../widgets/store_style.dart';
 
-class CartScreen extends StatefulWidget {
-  final VoidCallback? onBackToHome;
+class CartScreen extends StatelessWidget {
   const CartScreen({super.key, this.onBackToHome});
-
-  @override
-  State<CartScreen> createState() => _CartScreenState();
-}
-
-class _CartScreenState extends State<CartScreen> {
-  void showDeleteDialog(CartItem item) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Remove item"),
-        content: Text(
-          "Are you sure you want to remove ${item.shoe.name} (Size ${item.size}) from cart?",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Cancel"),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            onPressed: () {
-              context.read<AppStore>().removeFromCart(item);
-              Navigator.pop(context);
-            },
-            child: const Text("Delete"),
-          ),
-        ],
-      ),
-    );
-  }
-
+  final VoidCallback? onBackToHome;
   @override
   Widget build(BuildContext context) {
     final store = context.watch<AppStore>();
-    final cartItems = store.cartItems;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("My Cart"),
-        leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, size: 20),
-          onPressed: () {
-            if (widget.onBackToHome != null) {
-              widget.onBackToHome!();
-              return;
-            }
-
-            if (Navigator.canPop(context)) {
-              Navigator.pop(context);
-            }
-          },
-        ),
-      ),
-      body: Column(
+    final w = MediaQuery.sizeOf(context).width;
+    final side = gutter(w);
+    final items = Column(
+      children: [for (final item in store.cartItems) _BagRow(item: item)],
+    );
+    final summary = Container(
+      color: stone,
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: cartItems.isEmpty
-                ? const Center(
-                    child: Text(
-                      "Your cart is empty",
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: cartItems.length,
-                    itemBuilder: (context, index) {
-                      final CartItem item = cartItems[index];
-
-                      return Container(
-                        margin: const EdgeInsets.all(12),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.06),
-                              blurRadius: 8,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Image.asset(
-                              item.shoe.image,
-                              width: 60,
-                              cacheWidth: 120,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.shoe.name,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    "Size: ${item.size}",
-                                    style: const TextStyle(
-                                      color: Colors.grey,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              icon: const Icon(LucideIcons.minus, size: 16),
-                              onPressed: () =>
-                                  context.read<AppStore>().decreaseQuantity(item),
-                            ),
-                            Text(item.quantity.toString()),
-                            IconButton(
-                              icon: const Icon(LucideIcons.plus, size: 16),
-                              onPressed: () =>
-                                  context.read<AppStore>().increaseQuantity(item),
-                            ),
-                            IconButton(
-                              icon: const Icon(
-                                LucideIcons.trash2,
-                                color: Colors.red,
-                                size: 18,
-                              ),
-                              onPressed: () => showDeleteDialog(item),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+          const Text(
+            'Bag summary',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: SizedBox(
-              width: double.infinity,
-              height: 55,
-              child: ElevatedButton(
-                onPressed: cartItems.isEmpty
-                    ? null
-                    : () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const CheckoutScreen(),
-                          ),
-                        );
-                      },
-                child: const Text("Checkout"),
+          const Divider(height: 28),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Subtotal'),
+              Text(
+                money(store.totalPrice()),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Shipping shown at checkout.',
+            style: TextStyle(color: muted),
+          ),
+          const SizedBox(height: 22),
+          StoreAction('Review checkout', () => visit(context, '/checkout')),
+        ],
+      ),
+    );
+    return StoreShell(
+      body: ListView(
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1370),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(side, 32, side, 36),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const PageIntro('Your selection', 'SHOPPING BAG.'),
+                    const SizedBox(height: 24),
+                    if (store.cartItems.isEmpty)
+                      EmptyPanel(
+                        'Your bag is empty.',
+                        'Choose a pair and select your size to get started.',
+                        'Shop footwear',
+                        () => visit(context, '/shop'),
+                      )
+                    else if (w >= 820)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(flex: 6, child: items),
+                          const SizedBox(width: 34),
+                          Expanded(flex: 4, child: summary),
+                        ],
+                      )
+                    else ...[
+                      items,
+                      const SizedBox(height: 20),
+                      summary,
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _BagRow extends StatelessWidget {
+  const _BagRow({required this.item});
+  final CartItem item;
+  @override
+  Widget build(BuildContext context) {
+    final store = context.read<AppStore>();
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 80,
+              height: 88,
+              child: ColoredBox(
+                color: stone,
+                child: ProductPhoto(item.shoe.image),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  InkWell(
+                    onTap: () => visit(context, productRoute(item.shoe)),
+                    child: Text(
+                      item.shoe.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    'Size ${item.size}   /   ${money(item.shoe.price)} each',
+                    style: const TextStyle(color: muted),
+                  ),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      IconButton(
+                        tooltip: 'Decrease quantity',
+                        onPressed: item.quantity > 1
+                            ? () => store.decreaseQuantity(item)
+                            : null,
+                        icon: const Icon(Icons.remove, size: 16),
+                      ),
+                      Text('${item.quantity}'),
+                      IconButton(
+                        tooltip: 'Increase quantity',
+                        onPressed: () => store.increaseQuantity(item),
+                        icon: const Icon(Icons.add, size: 16),
+                      ),
+                      IconButton(
+                        tooltip: 'Remove ${item.shoe.name}',
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        onPressed: () async {
+                          final remove = await showDialog<bool>(
+                            context: context,
+                            builder: (c) => AlertDialog(
+                              title: const Text('Remove pair?'),
+                              content: Text(
+                                '${item.shoe.name}, size ${item.size}',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(c, false),
+                                  child: const Text('Keep pair'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(c, true),
+                                  child: const Text('Remove'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (remove == true) store.removeFromCart(item);
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const Divider(height: 24),
+      ],
     );
   }
 }

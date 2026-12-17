@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../main_screen.dart';
 
 class Onboard3 extends StatelessWidget {
@@ -20,7 +20,7 @@ class Onboard3 extends StatelessWidget {
                 cacheHeight: 500,
                 errorBuilder: (context, error, stackTrace) {
                   return const Icon(
-                    LucideIcons.imageOff,
+                    Icons.image_not_supported_outlined,
                     size: 100,
                     color: Colors.grey,
                   );

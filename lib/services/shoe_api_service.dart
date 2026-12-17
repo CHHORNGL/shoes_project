@@ -1,13 +1,18 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/shoe.dart';
 
 class ShoeApiService {
-  ShoeApiService({String? baseUrl}) : baseUrl = baseUrl ?? defaultBaseUrl;
+  ShoeApiService({String? baseUrl})
+    : baseUrl = (baseUrl ?? defaultBaseUrl).replaceFirst(RegExp(r'/+$'), '');
 
-  static const String defaultBaseUrl = 'http://10.0.2.2:3000';
+  static const String defaultBaseUrl = String.fromEnvironment(
+    'SHOE_API_URL',
+    defaultValue: kIsWeb ? '' : 'http://10.0.2.2:3000',
+  );
 
   final String baseUrl;
 
@@ -21,12 +26,11 @@ class ShoeApiService {
     }
 
     final List<dynamic> data = _readShoesList(jsonDecode(response.body));
-    return data
-        .map((item) => Shoe.fromJson(item as Map<String, dynamic>))
-        .toList();
+    return data.map((item) => _readShoe(item as Map<String, dynamic>)).toList();
   }
 
   Future<Shoe> addShoe(Shoe shoe) async {
+    if (baseUrl.isEmpty) throw StateError('Catalog API is not configured');
     final response = await http
         .post(
           Uri.parse('$baseUrl/shoes'),
@@ -44,7 +48,21 @@ class ShoeApiService {
       throw Exception('Failed to add shoe');
     }
 
-    return Shoe.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    return _readShoe(jsonDecode(response.body) as Map<String, dynamic>);
+  }
+
+  Shoe _readShoe(Map<String, dynamic> json) {
+    final shoe = Shoe.fromJson(json);
+    if (shoe.image.startsWith('assets/') || Uri.parse(shoe.image).isAbsolute) {
+      return shoe;
+    }
+    return Shoe(
+      name: shoe.name,
+      price: shoe.price,
+      sizes: shoe.sizes,
+      category: shoe.category,
+      image: Uri.parse('$baseUrl/').resolve(shoe.image).toString(),
+    );
   }
 
   List<dynamic> _readShoesList(dynamic body) {

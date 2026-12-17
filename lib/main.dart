@@ -1,12 +1,25 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'screens/cart/cart_screen.dart';
+import 'screens/checkout/checkout_screen.dart';
+import 'screens/details/details_screen.dart';
+import 'screens/favourite/favourite_screen.dart';
+import 'screens/main_screen.dart';
+import 'screens/notifications/notifications_screen.dart';
 import 'screens/onboarding/splash_screen.dart';
+import 'screens/orders/order_history_screen.dart';
+import 'screens/profile/profile_screen.dart';
+import 'screens/search/search_screen.dart';
 import 'state/app_store.dart';
 import 'state/shoe_provider.dart';
+import 'widgets/store_shell.dart';
+import 'widgets/store_style.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) WidgetsBinding.instance.ensureSemantics();
   final store = AppStore.instance;
   await store.load();
   runApp(
@@ -24,41 +37,118 @@ Future<void> main() async {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        scaffoldBackgroundColor: Colors.white,
-        primaryColor: Colors.blue,
-        fontFamily: 'Roboto',
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          centerTitle: true,
-          iconTheme: IconThemeData(color: Colors.black),
-          titleTextStyle: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.blue,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30),
-            ),
-            textStyle: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'STRIDE — Footwear Store',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      fontFamily: 'Roboto',
+      scaffoldBackgroundColor: canvas,
+      colorScheme: const ColorScheme.light(
+        primary: ink,
+        secondary: blue,
+        surface: canvas,
+        onSurface: ink,
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: ink,
+          textStyle: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      home: const SplashScreen(),
+      inputDecorationTheme: const InputDecorationTheme(
+        border: OutlineInputBorder(borderRadius: BorderRadius.zero),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: canvas,
+        foregroundColor: ink,
+        elevation: 0,
+      ),
+      chipTheme: const ChipThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(4)),
+        ),
+        selectedColor: Color(0xffe2e6fd),
+        labelStyle: TextStyle(color: ink),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: ink,
+        actionTextColor: lime,
+      ),
+    ),
+    onGenerateInitialRoutes: (name) => [
+      _route(RouteSettings(name: !kIsWeb && name == '/' ? '/welcome' : name)),
+    ],
+    onGenerateRoute: _route,
+  );
+  Route<dynamic> _route(RouteSettings settings) {
+    final parts = Uri.tryParse(settings.name ?? '/')?.pathSegments ?? [];
+    final page = switch (parts) {
+      [] => const MainScreen(),
+      ['welcome'] => const SplashScreen(),
+      ['shop'] => const SearchScreen(),
+      ['shop', final category] => SearchScreen(category: category),
+      ['search'] => const SearchScreen(focusSearch: true),
+      ['bag'] => const CartScreen(),
+      ['saved'] => const FavouriteScreen(),
+      ['profile'] => const ProfileScreen(),
+      ['checkout'] => const CheckoutScreen(),
+      ['orders'] => const OrderHistoryScreen(),
+      ['notifications'] => const NotificationsScreen(),
+      ['product', final name] => _ProductPage(name),
+      _ => const _MissingPage(),
+    };
+    return PageRouteBuilder(
+      settings: settings,
+      pageBuilder: (_, _, _) => Title(
+        title: parts.isEmpty ? 'STRIDE — Footwear Store' : '${parts.last} | STRIDE',
+        color: ink,
+        child: page,
+      ),
+      transitionDuration: const Duration(milliseconds: 180),
+      reverseTransitionDuration: const Duration(milliseconds: 150),
+      transitionsBuilder: (context, a, _, child) =>
+          MediaQuery.disableAnimationsOf(context)
+          ? child
+          : FadeTransition(opacity: a, child: child),
     );
   }
+}
+
+class _ProductPage extends StatelessWidget {
+  const _ProductPage(this.name);
+  final String name;
+  @override
+  Widget build(BuildContext context) {
+    final catalog = context.watch<ShoeProvider>();
+    final store = context.watch<AppStore>();
+    final item = [
+      ...catalog.shoes,
+      ...store.favourites,
+      ...store.cartItems.map((i) => i.shoe),
+    ].where((s) => s.name == name).firstOrNull;
+    if (item != null) return DetailsScreen(shoe: item);
+    if (catalog.isLoading) {
+      return const StoreShell(body: Center(child: CircularProgressIndicator()));
+    }
+    return const _MissingPage();
+  }
+}
+
+class _MissingPage extends StatelessWidget {
+  const _MissingPage();
+  @override
+  Widget build(BuildContext context) => StoreShell(
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: EmptyPanel(
+          'Page unavailable.',
+          'Explore the current footwear collection.',
+          'Shop all',
+          () => visit(context, '/shop'),
+        ),
+      ),
+    ),
+  );
 }

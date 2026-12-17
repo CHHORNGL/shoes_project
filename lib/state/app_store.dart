@@ -55,22 +55,12 @@ class AppStore extends ChangeNotifier {
 
     _notificationsToday
       ..clear()
-      ..addAll(
-        _readList(
-          _notificationsTodayKey,
-          NotificationItem.fromJson,
-          fallback: _defaultNotificationsToday,
-        ),
-      );
+      ..addAll(_readList(_notificationsTodayKey, NotificationItem.fromJson));
 
     _notificationsYesterday
       ..clear()
       ..addAll(
-        _readList(
-          _notificationsYesterdayKey,
-          NotificationItem.fromJson,
-          fallback: _defaultNotificationsYesterday,
-        ),
+        _readList(_notificationsYesterdayKey, NotificationItem.fromJson),
       );
 
     _favourites
@@ -84,7 +74,10 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> login(String email, String password) async {
-    // Add your authentication logic here
+    await saveLocalProfile(email);
+  }
+
+  Future<void> saveLocalProfile(String email) async {
     _isLoggedIn = true;
     _userEmail = email;
     await _prefs?.setBool(_isLoggedInKey, true);
@@ -235,16 +228,28 @@ class AppStore extends ChangeNotifier {
 
   List<T> _readList<T>(
     String key,
-    T Function(Map<String, dynamic> json) fromJson, {
-    List<T> fallback = const [],
-  }) {
-    final String? raw = _prefs?.getString(key);
-    if (raw == null || raw.isEmpty) return List<T>.from(fallback);
-
-    final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
-    return decoded
-        .map((item) => fromJson(item as Map<String, dynamic>))
-        .toList();
+    T Function(Map<String, dynamic> json) fromJson,
+  ) {
+    final raw = _prefs?.get(key);
+    if (raw is! String || raw.isEmpty) return [];
+    final result = <T>[];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return result;
+      for (final item in decoded.whereType<Map<String, dynamic>>()) {
+        try {
+          result.add(fromJson(item));
+        } on FormatException {
+          continue;
+        } on TypeError {
+          continue;
+        }
+      }
+    } on FormatException {
+      // A broken preference should not prevent access to other saved lists.
+      return result;
+    }
+    return result;
   }
 
   Future<void> _saveAll() async {
@@ -308,34 +313,4 @@ class AppStore extends ChangeNotifier {
     final int sequence = _orders.length + 1;
     return 'ORD-$compactDate-${sequence.toString().padLeft(3, '0')}';
   }
-
-  static final List<NotificationItem> _defaultNotificationsToday = [
-    NotificationItem(
-      id: 'promo-today-1',
-      title: 'We Have New Products With Offers',
-      subtitle: '\$364.95 -> \$260.00',
-      image: 'assets/images/shoe1.webp',
-      createdAt: DateTime.now().subtract(const Duration(minutes: 6)),
-      type: NotificationType.promotion,
-    ),
-    NotificationItem(
-      id: 'promo-today-2',
-      title: 'We Have New Products With Offers',
-      subtitle: '\$364.95 -> \$260.00',
-      image: 'assets/images/shoe2.png',
-      createdAt: DateTime.now().subtract(const Duration(minutes: 26)),
-      type: NotificationType.promotion,
-    ),
-  ];
-
-  static final List<NotificationItem> _defaultNotificationsYesterday = [
-    NotificationItem(
-      id: 'promo-yesterday-1',
-      title: 'We Have New Products With Offers',
-      subtitle: '\$364.95 -> \$260.00',
-      image: 'assets/images/shoe3.webp',
-      createdAt: DateTime.now().subtract(const Duration(days: 1)),
-      type: NotificationType.promotion,
-    ),
-  ];
 }

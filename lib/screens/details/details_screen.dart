@@ -1,149 +1,136 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/collection.dart';
 import '../../models/shoe.dart';
 import '../../state/app_store.dart';
+import '../../widgets/store_shell.dart';
+import '../../widgets/store_style.dart';
 
 class DetailsScreen extends StatefulWidget {
-  final Shoe shoe;
-
   const DetailsScreen({super.key, required this.shoe});
-
+  final Shoe shoe;
   @override
   State<DetailsScreen> createState() => _DetailsScreenState();
 }
 
 class _DetailsScreenState extends State<DetailsScreen> {
-  late int selectedSize;
-
-  @override
-  void initState() {
-    super.initState();
-    selectedSize = widget.shoe.sizes.first;
-  }
-
+  int? selected;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Men's Shoes"),
-        leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, size: 20),
-          onPressed: () => Navigator.pop(context),
+    final shoe = widget.shoe;
+    final sizes = shoe.sizes.toSet().toList()..sort();
+    final saved = context.select<AppStore, bool>((s) => s.isFavourite(shoe));
+    final w = MediaQuery.sizeOf(context).width;
+    final side = gutter(w);
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PageIntro(collectionOf(shoe), shoe.name.toUpperCase()),
+        const SizedBox(height: 16),
+        Text(
+          money(shoe.price),
+          style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
         ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Image.asset(
-                widget.shoe.image,
-                height: 220,
-                cacheHeight: 440,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              "BEST SELLER",
-              style: TextStyle(
-                color: Colors.blue,
-                fontSize: 12,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              widget.shoe.name,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              "\$${widget.shoe.price}",
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              "Modern and stylish shoes designed for comfort and flexibility.",
-              style: TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 25),
-            const Text(
-              "Select Size",
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 45,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: widget.shoe.sizes.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 10),
-                itemBuilder: (context, index) {
-                  final size = widget.shoe.sizes[index];
-                  final isSelected = size == selectedSize;
-
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        selectedSize = size;
-                      });
-                    },
-                    child: Container(
-                      width: 45,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? Colors.blue
-                            : const Color(0xffF4F4F4),
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      child: Text(
-                        size.toString(),
-                        style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.black,
-                          fontWeight: FontWeight.bold,
+        const Divider(height: 44),
+        const Text(
+          'Select size',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+        ),
+        const SizedBox(height: 8),
+        if (sizes.isEmpty)
+          const Text('Sizes are currently unavailable.')
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final size in sizes)
+                ChoiceChip(
+                  label: Text('$size'),
+                  selected: selected == size,
+                  onSelected: (_) => setState(() => selected = size),
+                ),
+            ],
+          ),
+        const SizedBox(height: 22),
+        StoreAction(
+          selected == null ? 'Select a size to add' : 'Add to bag',
+          selected == null
+              ? null
+              : () {
+                  context.read<AppStore>().addToCart(shoe, selected!);
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text('Size $selected added to your bag'),
+                        action: SnackBarAction(
+                          label: 'View bag',
+                          onPressed: () => visit(context, '/bag'),
                         ),
                       ),
-                    ),
-                  );
+                    );
                 },
-              ),
-            ),
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              height: 55,
-              child: ElevatedButton(
-                onPressed: () {
-                  context.read<AppStore>().addToCart(
-                        widget.shoe,
-                        selectedSize,
-                      );
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text("Added size $selectedSize to cart"),
+          icon: Icons.shopping_bag_outlined,
+        ),
+        const SizedBox(height: 6),
+        TextButton.icon(
+          icon: Icon(saved ? Icons.favorite : Icons.favorite_border),
+          label: Text(saved ? 'Remove from saved' : 'Save pair'),
+          onPressed: () => context.read<AppStore>().toggleFavourite(shoe),
+        ),
+      ],
+    );
+    final image = AspectRatio(
+      aspectRatio: 1.28,
+      child: ColoredBox(
+        color: stone,
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: ProductPhoto(shoe.image, description: shoe.name),
+        ),
+      ),
+    );
+    return StoreShell(
+      body: ListView(
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1440),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(side, 14, side, 40),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextButton.icon(
+                      icon: const Icon(Icons.west, size: 17),
+                      label: const Text('Collection'),
+                      onPressed: () => visit(context, '/shop'),
                     ),
-                  );
-
-                  Navigator.pop(context);
-                },
-                child: const Text(
-                  "Add To Cart",
-                  style: TextStyle(fontSize: 16),
+                    const SizedBox(height: 14),
+                    if (w >= 800)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(flex: 6, child: image),
+                          const SizedBox(width: 48),
+                          Expanded(flex: 4, child: info),
+                        ],
+                      )
+                    else ...[
+                      image,
+                      const SizedBox(height: 25),
+                      info,
+                    ],
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+          const StoreFooter(),
+        ],
       ),
     );
   }

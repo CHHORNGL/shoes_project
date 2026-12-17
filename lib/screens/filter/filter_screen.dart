@@ -1,72 +1,77 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../widgets/store_style.dart';
+
+typedef CatalogFilter = ({int? size, int? ceiling});
+const CatalogFilter noFilters = (size: null, ceiling: null);
 
 class FilterScreen extends StatefulWidget {
-  const FilterScreen({super.key});
-
+  const FilterScreen({super.key, required this.initial, required this.sizes});
+  final CatalogFilter initial;
+  final List<int> sizes;
   @override
   State<FilterScreen> createState() => _FilterScreenState();
 }
 
 class _FilterScreenState extends State<FilterScreen> {
-  double price = 200;
-
+  late int? size = widget.initial.size;
+  late int? ceiling = widget.initial.ceiling;
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Filters"),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.all(16),
-            child: Text("RESET", style: TextStyle(color: Colors.blue)),
-          )
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Filter shoes'),
+    scrollable: true,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+    shape: const RoundedRectangleBorder(),
+    content: SizedBox(
+      width: 360,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('Size', style: label),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              for (final v in widget.sizes)
+                ChoiceChip(
+                  label: Text('$v'),
+                  selected: size == v,
+                  onSelected: (on) => setState(() => size = on ? v : null),
+                ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          const Text('Maximum price', style: label),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              for (final v in [100, 150, 200, 250])
+                ChoiceChip(
+                  label: Text('\$$v'),
+                  selected: ceiling == v,
+                  onSelected: (on) => setState(() => ceiling = on ? v : null),
+                ),
+            ],
+          ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text("Gender", style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 10,
-              children: genderChip("Men", true),
-            ),
-
-            const SizedBox(height: 20),
-            const Text("Price", style: TextStyle(fontWeight: FontWeight.bold)),
-            Slider(
-              min: 0,
-              max: 500,
-              value: price,
-              onChanged: (v) => setState(() => price = v),
-            ),
-            Text("\$0 - \$${price.toInt()}"),
-
-            const Spacer(),
-
-            SizedBox(
-              width: double.infinity,
-              height: 55,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text("Apply"),
-              ),
-            )
-          ],
-        ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => setState(() {
+          size = null;
+          ceiling = null;
+        }),
+        child: const Text('Reset'),
       ),
-    );
-  }
-
-  List<Widget> genderChip(String text, bool selected) {
-    return [
-      ChoiceChip(
-        label: Text(text),
-        selected: selected,
-        onSelected: (_) {},
-      )
-    ];
-  }
+      StoreAction(
+        'Apply filters',
+        () => Navigator.pop(context, (size: size, ceiling: ceiling)),
+      ),
+    ],
+  );
 }

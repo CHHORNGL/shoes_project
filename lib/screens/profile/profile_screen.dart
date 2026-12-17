@@ -1,91 +1,97 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../main_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-class ProfileScreen extends StatelessWidget {
+import '../../state/app_store.dart';
+import '../../widgets/store_shell.dart';
+import '../../widgets/store_style.dart';
+
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final form = GlobalKey<FormState>();
+  late final email = TextEditingController(
+    text: context.read<AppStore>().userEmail ?? '',
+  );
+  @override
+  void dispose() {
+    email.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Profile"),
-        leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, size: 20),
-          onPressed: () {
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    const MainScreen(startIndex: 0),
+    final store = context.watch<AppStore>();
+    return StoreShell(
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 32, 20, 44),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Form(
+                key: form,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const PageIntro('On this device', 'YOUR PROFILE.'),
+                    const SizedBox(height: 20),
+                    const Text('Save your email for this browser profile.'),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: email,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      decoration: const InputDecoration(
+                        labelText: 'Email address',
+                      ),
+                      validator: (v) =>
+                          RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                              .hasMatch(v?.trim() ?? '')
+                          ? null
+                          : 'Enter a valid email address',
+                    ),
+                    const SizedBox(height: 16),
+                    StoreAction('Save profile', () async {
+                      if (!form.currentState!.validate()) return;
+                      await store.saveLocalProfile(email.text.trim());
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Profile saved on this device'),
+                        ),
+                      );
+                    }),
+                    if (store.isLoggedIn)
+                      TextButton(
+                        onPressed: () async {
+                          await store.logout();
+                          if (mounted) email.clear();
+                        },
+                        child: const Text('Clear profile email'),
+                      ),
+                    const Divider(height: 32),
+                    for (final e in {
+                      'Saved pairs': '/saved',
+                      'Order history': '/orders',
+                      'Notifications': '/notifications',
+                    }.entries)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(e.key),
+                        trailing: const Icon(Icons.north_east, size: 17),
+                        onTap: () => visit(context, e.value),
+                      ),
+                  ],
+                ),
               ),
-              (route) => false,
-            );
-          },
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.edit2, size: 20),
-            onPressed: () {},
-          )
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const CircleAvatar(
-              radius: 45,
-              backgroundImage:
-                  AssetImage("assets/images/profile.jpg"),
-            ),
-            const SizedBox(height: 10),
-
-            const Text(
-              "CHHORNG",
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-
-            const SizedBox(height: 30),
-
-            buildField("Full Name", "KIBOYNHA"),
-            const SizedBox(height: 16),
-            buildField("Email Address",
-                "Example@gmail.com"),
-            const SizedBox(height: 16),
-            buildField("Password", "********",
-                obscure: true),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget buildField(String label, String value,
-      {bool obscure = false}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label,
-            style: const TextStyle(color: Colors.grey)),
-        const SizedBox(height: 6),
-        TextField(
-          enabled: false,
-          obscureText: obscure,
-          decoration: InputDecoration(
-            hintText: value,
-            filled: true,
-            fillColor: const Color(0xffF4F4F4),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

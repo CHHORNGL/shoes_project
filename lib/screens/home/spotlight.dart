@@ -1,0 +1,260 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../models/collection.dart';
+import '../../models/shoe.dart';
+import '../../widgets/store_shell.dart';
+import '../../widgets/store_style.dart';
+
+class Spotlight extends StatefulWidget {
+  const Spotlight({super.key, required this.shoes});
+  final List<Shoe> shoes;
+  @override
+  State<Spotlight> createState() => _SpotlightState();
+}
+
+class _SpotlightState extends State<Spotlight> {
+  int index = 0;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final w = box.maxWidth;
+      final small = w < 720;
+      final side = gutter(w);
+      final list = widget.shoes.take(3).toList();
+      final active = list.isEmpty ? 0 : index % list.length;
+      final item = list.isEmpty ? null : list[active];
+      final textZoom = MediaQuery.textScalerOf(context).scale(16) / 16;
+      final stacked = small || textZoom > 1.4;
+      final heading = (stacked ? w * .17 : w * .087)
+          .clamp(54, stacked ? 84 : 122)
+          .toDouble();
+      final copy = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(height: 2, width: 24, color: lime),
+              const SizedBox(width: 10),
+              Text(
+                'THE SNEAKER EDIT',
+                style: label.copyWith(color: Colors.white, letterSpacing: 2.3),
+              ),
+            ],
+          ),
+          SizedBox(height: stacked ? 12 : 20),
+          Semantics(
+            headingLevel: 1,
+            label: 'Made to move.',
+            excludeSemantics: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('MADE TO', style: display(heading, color: Colors.white)),
+                Text('MOVE.', style: display(heading, color: lime)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'Court icons, road runners and everyday pairs.',
+            style: TextStyle(color: Colors.white, fontSize: 16, height: 1.4),
+          ),
+          const SizedBox(height: 20),
+          StoreAction(
+            'Shop the collection',
+            () => visit(context, '/shop'),
+            light: true,
+            icon: Icons.north_east,
+          ),
+        ],
+      );
+      final art = item == null
+          ? const SizedBox.shrink()
+          : Stack(
+              fit: StackFit.expand,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    stacked ? 12 : 0,
+                    4,
+                    stacked ? 16 : 25,
+                    38,
+                  ),
+                  child: Semantics(
+                    button: true,
+                    label: 'View ${item.name}',
+                    child: InkWell(
+                      onTap: () => visit(context, productRoute(item)),
+                      child: Transform.rotate(
+                        angle: -.18,
+                        child: AnimatedSwitcher(
+                          duration: motion(context, 320),
+                          child: SizedBox.expand(
+                            key: ValueKey(item.image),
+                            child: ProductPhoto(item.image),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: stacked ? side : 12,
+                  right: side,
+                  bottom: 12,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            alignment: Alignment.centerLeft,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: () => visit(context, productRoute(item)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'IN FOCUS   /   0${active + 1}',
+                                style: label.copyWith(color: lime, fontSize: 9),
+                              ),
+                              Text(
+                                item.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (list.length > 1) ...[
+                        _arrow(
+                          Icons.arrow_back,
+                          'Previous featured shoe',
+                          () => setState(
+                            () => index =
+                                (active + list.length - 1) % list.length,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        _arrow(
+                          Icons.arrow_forward,
+                          'Next featured shoe',
+                          () => setState(
+                            () => index = (active + 1) % list.length,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            );
+      return ClipRect(
+        child: CustomPaint(
+          painter: _TrackArtwork(stacked),
+          child: stacked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(side + 4, 28, side, 0),
+                      child: copy,
+                    ),
+                    if (item != null)
+                      SizedBox(
+                        height: (w * .55 + 48).clamp(224, 352).toDouble(),
+                        child: art,
+                      ),
+                  ],
+                )
+              : ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 420),
+                  child: Stack(
+                    children: [
+                      SizedBox(
+                        width: w * .43,
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(side, 40, 0, 44),
+                          child: copy,
+                        ),
+                      ),
+                      Positioned(
+                        top: 0,
+                        bottom: 0,
+                        right: 0,
+                        width: w * .57,
+                        child: art,
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      );
+    },
+  );
+  Widget _arrow(IconData icon, String name, VoidCallback tap) =>
+      IconButton.outlined(
+        tooltip: name,
+        onPressed: tap,
+        style: IconButton.styleFrom(
+          foregroundColor: Colors.white,
+          side: const BorderSide(color: Color(0xff9da9f1)),
+          minimumSize: const Size(44, 44),
+        ),
+        icon: Icon(icon, size: 17),
+      );
+}
+
+class _TrackArtwork extends CustomPainter {
+  const _TrackArtwork(this.stacked);
+  final bool stacked;
+  @override
+  void paint(Canvas c, Size s) {
+    c.drawRect(Offset.zero & s, Paint()..color = const Color(0xff293fbf));
+    c.save();
+    c.translate(
+      s.width * (stacked ? .85 : .83),
+      s.height * (stacked ? .81 : .48),
+    );
+    c.rotate(-math.pi / 5.1);
+    final radius = (stacked ? s.width : s.height) * .48;
+    final inner = Rect.fromCenter(
+      center: Offset.zero,
+      width: radius * 2.9,
+      height: radius * 1.38,
+    );
+    c.drawRRect(
+      RRect.fromRectAndRadius(
+        inner.inflate(radius * .8),
+        Radius.circular(radius * 2),
+      ),
+      Paint()..color = const Color(0xff354dce),
+    );
+    final line = Paint()
+      ..color = const Color(0xff7385e0)
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    for (var i = 0; i < 8; i++) {
+      final rect = inner.inflate(i * radius * .13);
+      c.drawRRect(
+        RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2)),
+        line,
+      );
+    }
+    c.restore();
+  }
+
+  @override
+  bool shouldRepaint(_TrackArtwork old) => stacked != old.stacked;
+}

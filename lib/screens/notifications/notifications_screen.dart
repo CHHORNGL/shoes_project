@@ -1,146 +1,66 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../models/notification_item.dart';
 import '../../state/app_store.dart';
+import '../../widgets/store_shell.dart';
+import '../../widgets/store_style.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     final store = context.watch<AppStore>();
-    final notificationsToday = store.notificationsToday;
-    final notificationsYesterday = store.notificationsYesterday;
-
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text('Notifications'),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          if (notificationsToday.isNotEmpty || notificationsYesterday.isNotEmpty)
-            TextButton(
-              onPressed: () => context.read<AppStore>().clearNotifications(),
-              child: const Text(
-                'Clear All',
-                style: TextStyle(color: Colors.blue),
-              ),
-            ),
-        ],
-      ),
-      body: (notificationsToday.isEmpty && notificationsYesterday.isEmpty)
-          ? const Center(
-              child: Text(
-                'No notifications',
-                style: TextStyle(color: Colors.grey),
-              ),
-            )
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (notificationsToday.isNotEmpty) ...[
-                  const Text(
-                    'Today',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+    final items = [...store.notificationsToday, ...store.notificationsYesterday]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return StoreShell(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 780),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 32, 20, 40),
+            children: [
+              const PageIntro('Store updates', 'NOTIFICATIONS.'),
+              const SizedBox(height: 20),
+              if (items.isEmpty)
+                EmptyPanel(
+                  'You’re up to date.',
+                  'Order updates appear here.',
+                  'Browse shoes',
+                  () => visit(context, '/shop'),
+                )
+              else ...[
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: store.clearNotifications,
+                    child: const Text('Clear all'),
                   ),
-                  const SizedBox(height: 10),
-                  ...notificationsToday.map((item) => notificationTile(context, item)),
-                  const SizedBox(height: 20),
-                ],
-                if (notificationsYesterday.isNotEmpty) ...[
-                  const Text(
-                    'Yesterday',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                ),
+                for (final item in items)
+                  ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  ...notificationsYesterday.map((item) => notificationTile(context, item)),
-                ],
-              ],
-            ),
-    );
-  }
-
-  Widget notificationTile(BuildContext context, NotificationItem item) {
-    return GestureDetector(
-      onTap: () => context.read<AppStore>().markNotificationAsRead(item),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: item.isRead ? const Color(0xffF4F4F4) : const Color(0xffEAF4FF),
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(
-            color: item.isRead ? Colors.transparent : Colors.blue.shade100,
-          ),
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.asset(
-                item.image,
-                width: 50,
-                height: 50,
-                cacheWidth: 100,
-                cacheHeight: 100,
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
+                    tileColor: item.isRead ? canvas : stone,
+                    leading: SizedBox(
+                      width: 45,
+                      child: ProductPhoto(item.image),
+                    ),
+                    title: Text(
+                      item.title,
+                      style: TextStyle(
+                        fontWeight: item.isRead
+                            ? FontWeight.normal
+                            : FontWeight.bold,
                       ),
-                      if (!item.isRead)
-                        Container(
-                          width: 9,
-                          height: 9,
-                          decoration: const BoxDecoration(
-                            color: Colors.blue,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.subtitle,
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 13,
                     ),
+                    subtitle: Text('${item.subtitle}\n${item.timeLabel}'),
+                    onTap: () => store.markNotificationAsRead(item),
                   ),
-                ],
-              ),
-            ),
-            Text(
-              item.timeLabel,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 12,
-              ),
-            ),
-          ],
+              ],
+            ],
+          ),
         ),
       ),
     );

@@ -6,8 +6,8 @@ import '../services/shoe_api_service.dart';
 
 class ShoeProvider extends ChangeNotifier {
   ShoeProvider({ShoeApiService? apiService})
-      : _apiService = apiService ?? ShoeApiService(),
-        _shoes = getSeedShoes();
+    : _apiService = apiService ?? ShoeApiService(),
+      _shoes = getSeedShoes();
 
   final ShoeApiService _apiService;
   final List<Shoe> _shoes;
@@ -17,11 +17,10 @@ class ShoeProvider extends ChangeNotifier {
   String? errorMessage;
 
   Future<void> loadShoes() async {
-    if (_shoes.isEmpty) {
-      isLoading = true;
-      notifyListeners();
-    }
+    if (_apiService.baseUrl.isEmpty || isLoading) return;
+    isLoading = true;
     errorMessage = null;
+    notifyListeners();
 
     try {
       final fetchedShoes = await _apiService.fetchShoes();
@@ -35,7 +34,7 @@ class ShoeProvider extends ChangeNotifier {
           ..clear()
           ..addAll(getSeedShoes());
       }
-      errorMessage = 'Using local shoe data. Connect your API to load database shoes.';
+      errorMessage = 'Catalog refresh unavailable. Showing saved footwear.';
     } finally {
       isLoading = false;
       notifyListeners();

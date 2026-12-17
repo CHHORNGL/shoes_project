@@ -3,12 +3,14 @@ class Shoe {
   final String image;
   final double price;
   final List<int> sizes;
+  final String? category;
 
   Shoe({
     required this.name,
     required this.image,
     required this.price,
     required this.sizes,
+    this.category,
   });
 
   Map<String, dynamic> toJson() {
@@ -17,6 +19,7 @@ class Shoe {
       'image': image,
       'price': price,
       'sizes': sizes,
+      if (category != null) 'category': category,
     };
   }
 
@@ -26,6 +29,10 @@ class Shoe {
       image: _readString(json, const ['image', 'image_url', 'imageUrl']),
       price: _readDouble(json, const ['price', 'shoe_price']),
       sizes: _readSizes(json['sizes'] ?? json['shoe_sizes']),
+      category: switch (json['category']) {
+        final String value when value.trim().isNotEmpty => value.trim(),
+        _ => null,
+      },
     );
   }
 
