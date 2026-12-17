@@ -14,6 +14,8 @@ import 'screens/profile/profile_screen.dart';
 import 'screens/search/search_screen.dart';
 import 'state/app_store.dart';
 import 'state/shoe_provider.dart';
+import 'widgets/store_loading.dart';
+import 'widgets/store_motion.dart';
 import 'widgets/store_shell.dart';
 import 'widgets/store_style.dart';
 
@@ -98,19 +100,28 @@ class MyApp extends StatelessWidget {
       ['product', final name] => _ProductPage(name),
       _ => const _MissingPage(),
     };
+    final productFlight =
+        parts.firstOrNull == 'product' && settings.arguments != null;
     return PageRouteBuilder(
       settings: settings,
       pageBuilder: (_, _, _) => Title(
-        title: parts.isEmpty ? 'STRIDE — Footwear Store' : '${parts.last} | STRIDE',
+        title: parts.isEmpty
+            ? 'STRIDE — Footwear Store'
+            : '${parts.last} | STRIDE',
         color: ink,
         child: page,
       ),
-      transitionDuration: const Duration(milliseconds: 180),
-      reverseTransitionDuration: const Duration(milliseconds: 150),
-      transitionsBuilder: (context, a, _, child) =>
-          MediaQuery.disableAnimationsOf(context)
-          ? child
-          : FadeTransition(opacity: a, child: child),
+      transitionDuration: Duration(milliseconds: productFlight ? 330 : 200),
+      reverseTransitionDuration: Duration(
+        milliseconds: productFlight ? 260 : 160,
+      ),
+      transitionsBuilder: (context, animation, _, child) {
+        if (prefersReducedMotion(context)) return child;
+        return FadeTransition(
+          opacity: animation.drive(CurveTween(curve: Curves.easeOutCubic)),
+          child: child,
+        );
+      },
     );
   }
 }
@@ -129,7 +140,7 @@ class _ProductPage extends StatelessWidget {
     ].where((s) => s.name == name).firstOrNull;
     if (item != null) return DetailsScreen(shoe: item);
     if (catalog.isLoading) {
-      return const StoreShell(body: Center(child: CircularProgressIndicator()));
+      return const StoreShell(body: LoadingProduct());
     }
     return const _MissingPage();
   }

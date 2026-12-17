@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../widgets/category_links.dart';
 import '../../state/shoe_provider.dart';
 import '../../widgets/shoe_card.dart';
+import '../../widgets/store_loading.dart';
+import '../../widgets/store_motion.dart';
 import '../../widgets/store_shell.dart';
 import '../../widgets/store_style.dart';
 import 'spotlight.dart';
@@ -25,7 +27,7 @@ class HomeScreen extends StatelessWidget {
             scrollCacheExtent: const ScrollCacheExtent.pixels(100),
             slivers: [
               SliverToBoxAdapter(child: Spotlight(shoes: shoes)),
-              SliverToBoxAdapter(
+              SectionReveal(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
                     side,
@@ -39,18 +41,16 @@ class HomeScreen extends StatelessWidget {
                       const Expanded(
                         child: PageIntro('Selected footwear', 'THE ROTATION.'),
                       ),
-                      TextButton.icon(
+                      TextButton(
                         onPressed: () => visit(context, '/shop'),
-                        icon: const Icon(Icons.north_east, size: 16),
-                        iconAlignment: IconAlignment.end,
-                        label: const Text('View all'),
+                        child: const Text('View all'),
                       ),
                     ],
                   ),
                 ),
               ),
-              if (provider.isLoading)
-                const SliverToBoxAdapter(child: LinearProgressIndicator()),
+              if (provider.isLoading && shoes.isNotEmpty)
+                const SliverToBoxAdapter(child: CatalogRefreshIndicator()),
               if (provider.errorMessage != null)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -81,10 +81,10 @@ class HomeScreen extends StatelessWidget {
                 ),
               SliverPadding(
                 padding: EdgeInsets.symmetric(horizontal: side),
-                sliver: ShoeGrid(shots),
+                sliver: ShoeGrid(shots, loading: provider.isLoading),
               ),
               if (shoes.isNotEmpty)
-                SliverToBoxAdapter(
+                SectionReveal(
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(side, 32, side, 40),
                     child: Column(

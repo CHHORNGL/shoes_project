@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../models/collection.dart';
 import '../../state/shoe_provider.dart';
 import '../../widgets/shoe_card.dart';
+import '../../widgets/store_loading.dart';
 import '../../widgets/store_shell.dart';
 import '../../widgets/store_style.dart';
 import '../filter/filter_screen.dart';
@@ -191,7 +192,8 @@ class _SearchScreenState extends State<SearchScreen> {
                           ),
                         ],
                       ),
-                      if (provider.isLoading) const LinearProgressIndicator(),
+                      if (provider.isLoading && shoes.isNotEmpty)
+                        const CatalogRefreshIndicator(),
                       if (provider.errorMessage != null)
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
@@ -216,7 +218,10 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(side, 0, side, 36),
-                sliver: ShoeGrid(result),
+                sliver: ShoeGrid(
+                  result,
+                  loading: provider.isLoading && shoes.isEmpty,
+                ),
               ),
               const SliverToBoxAdapter(child: StoreFooter()),
             ],

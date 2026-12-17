@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_store.dart';
+import 'store_motion.dart';
 import 'store_style.dart';
 
 const shopLinks = {
@@ -20,12 +21,139 @@ const accountLinks = {
   'Notifications': '/notifications',
 };
 
-void visit(BuildContext context, String route) {
-  if (ModalRoute.of(context)?.settings.name == route) {
-    Navigator.pushReplacementNamed(context, route);
-    return;
+void visit(BuildContext context, String route, {Object? arguments}) {
+  if (ModalRoute.of(context)?.settings.name == route) return;
+  Navigator.pushNamed(context, route, arguments: arguments);
+}
+
+bool _isCurrentRoute(String? current, String target) =>
+    current == target || current?.startsWith('$target/') == true;
+
+class _DrawerLink extends StatelessWidget {
+  const _DrawerLink({
+    required this.title,
+    required this.icon,
+    required this.route,
+    required this.selected,
+  });
+
+  final String title;
+  final IconData icon;
+  final String route;
+  final bool selected;
+
+  void activate(BuildContext context) {
+    Navigator.pop(context);
+    visit(context, route);
   }
-  Navigator.pushNamed(context, route);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+    child: Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      label: title,
+      onTap: () => activate(context),
+      child: ExcludeSemantics(
+        child: Material(
+          color: selected ? const Color(0xff30372f) : Colors.transparent,
+          child: InkWell(
+            onTap: () => activate(context),
+            child: AnimatedContainer(
+              duration: motion(context, 180),
+              curve: Curves.easeOut,
+              constraints: const BoxConstraints(minHeight: 50),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(
+                    color: selected ? lime : Colors.transparent,
+                    width: 3,
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    icon,
+                    size: 20,
+                    color: selected ? lime : const Color(0xffbdc2b8),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        color: selected ? canvas : const Color(0xffd5d8d0),
+                        fontSize: 15,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  if (selected)
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: lime,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _DrawerGroup extends StatelessWidget {
+  const _DrawerGroup(this.heading, this.links, {this.delayMs = 0});
+  final String heading;
+  final Map<String, String> links;
+  final int delayMs;
+
+  @override
+  Widget build(BuildContext context) => StoreEntrance(
+    delayMs: delayMs,
+    distance: 6,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          child: Text(
+            heading,
+            style: label.copyWith(color: const Color(0xffafb4a8)),
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (final entry in links.entries)
+          _DrawerLink(
+            title: entry.key,
+            icon: switch (entry.key) {
+              'Shop all' => Icons.grid_view_rounded,
+              'Running' => Icons.directions_run_rounded,
+              'Basketball' => Icons.sports_basketball_rounded,
+              'Lifestyle' => Icons.directions_walk_rounded,
+              'Saved pairs' => Icons.favorite_border_rounded,
+              'Shopping bag' => Icons.shopping_bag_outlined,
+              'Profile' => Icons.person_outline_rounded,
+              'Orders' => Icons.receipt_long_outlined,
+              _ => Icons.notifications_none_rounded,
+            },
+            route: entry.value,
+            selected: ModalRoute.settingsOf(context)?.name == entry.value,
+          ),
+      ],
+    ),
+  );
 }
 
 class StoreShell extends StatelessWidget {
@@ -33,38 +161,67 @@ class StoreShell extends StatelessWidget {
   final Widget body;
   @override
   Widget build(BuildContext context) {
-    final w = MediaQuery.sizeOf(context).width;
+    final size = MediaQuery.sizeOf(context);
+    final w = size.width;
     final wide = w >= 1120 && MediaQuery.textScalerOf(context).scale(16) < 21;
     final count = context.select<AppStore, int>(
       (s) => s.cartItems.fold(0, (n, item) => n + item.quantity),
     );
     return Scaffold(
       drawer: Drawer(
+        width: (size.width * .86).clamp(290, 360).toDouble(),
         shape: const RoundedRectangleBorder(),
-        backgroundColor: canvas,
+        backgroundColor: ink,
         child: SafeArea(
-          child: ListView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 12, 16),
+                padding: const EdgeInsets.fromLTRB(22, 12, 12, 24),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Brand(),
-                    CloseButton(onPressed: () => Navigator.pop(context)),
+                    const Brand(color: canvas, size: 28),
+                    IconButton(
+                      tooltip: 'Close navigation',
+                      color: canvas,
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close),
+                    ),
                   ],
                 ),
               ),
-              const Divider(),
-              for (final entry in {...shopLinks, ...accountLinks}.entries)
-                ListTile(
-                  title: Text(entry.key),
-                  trailing: const Icon(Icons.north_east, size: 16),
-                  onTap: () {
-                    Navigator.pop(context);
-                    visit(context, entry.value);
-                  },
+              const Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      _DrawerGroup('THE COLLECTION', shopLinks),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(22, 22, 22, 14),
+                        child: Divider(color: Color(0xff3d433c), height: 1),
+                      ),
+                      _DrawerGroup('YOUR ACCOUNT', accountLinks, delayMs: 55),
+                    ],
+                  ),
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      color: lime,
+                      size: 17,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'PHNOM PENH, CAMBODIA',
+                      style: label.copyWith(color: canvas, letterSpacing: .8),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -78,7 +235,7 @@ class StoreShell extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
               alignment: Alignment.center,
               child: Text(
-                'SNEAKER STORE    /    PHNOM PENH, KH',
+                'INDEPENDENT SNEAKER STORE    ·    PHNOM PENH',
                 style: label.copyWith(color: Colors.white, fontSize: 9.5),
               ),
             ),
@@ -93,7 +250,7 @@ class StoreShell extends StatelessWidget {
                   constraints: const BoxConstraints(maxWidth: 1640),
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: wide ? gutter(w) : 8,
+                      horizontal: wide ? gutter(w) : (w < 360 ? 8 : 12),
                     ),
                     child: Row(
                       children: [
@@ -123,9 +280,24 @@ class StoreShell extends StatelessWidget {
                         if (wide) ...[
                           const SizedBox(width: 36),
                           for (final e in shopLinks.entries)
-                            TextButton(
-                              onPressed: () => visit(context, e.value),
-                              child: Text(e.key),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: TextButton(
+                                style: TextButton.styleFrom(
+                                  foregroundColor:
+                                      _isCurrentRoute(
+                                        ModalRoute.of(context)?.settings.name,
+                                        e.value,
+                                      )
+                                      ? ink
+                                      : muted,
+                                  textStyle: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                onPressed: () => visit(context, e.value),
+                                child: Text(e.key),
+                              ),
                             ),
                         ],
                         const Spacer(),

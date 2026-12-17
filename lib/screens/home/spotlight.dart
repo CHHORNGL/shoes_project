@@ -1,9 +1,11 @@
 import 'dart:math' as math;
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/collection.dart';
 import '../../models/shoe.dart';
+import '../../widgets/store_motion.dart';
 import '../../widgets/store_shell.dart';
 import '../../widgets/store_style.dart';
 
@@ -53,15 +55,23 @@ class _SpotlightState extends State<Spotlight> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('MADE TO', style: display(heading, color: Colors.white)),
-                Text('MOVE.', style: display(heading, color: lime)),
+                StoreEntrance(
+                  child: Text(
+                    'MADE TO',
+                    style: display(heading, color: canvas),
+                  ),
+                ),
+                StoreEntrance(
+                  delayMs: 65,
+                  child: Text('MOVE.', style: display(heading, color: lime)),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 14),
           const Text(
             'Court icons, road runners and everyday pairs.',
-            style: TextStyle(color: Colors.white, fontSize: 16, height: 1.4),
+            style: TextStyle(color: canvas, fontSize: 16, height: 1.4),
           ),
           const SizedBox(height: 20),
           StoreAction(
@@ -89,15 +99,10 @@ class _SpotlightState extends State<Spotlight> {
                     label: 'View ${item.name}',
                     child: InkWell(
                       onTap: () => visit(context, productRoute(item)),
-                      child: Transform.rotate(
-                        angle: -.18,
-                        child: AnimatedSwitcher(
-                          duration: motion(context, 320),
-                          child: SizedBox.expand(
-                            key: ValueKey(item.image),
-                            child: ProductPhoto(item.image),
-                          ),
-                        ),
+                      child: _FloatingShoe(
+                        image: item.image,
+                        useParallax: !stacked && w >= 1024,
+                        lift: stacked ? 4 : 7,
                       ),
                     ),
                   ),
@@ -112,7 +117,7 @@ class _SpotlightState extends State<Spotlight> {
                         child: TextButton(
                           style: TextButton.styleFrom(
                             alignment: Alignment.centerLeft,
-                            foregroundColor: Colors.white,
+                            foregroundColor: canvas,
                           ),
                           onPressed: () => visit(context, productRoute(item)),
                           child: Column(
@@ -129,7 +134,7 @@ class _SpotlightState extends State<Spotlight> {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: canvas,
                                   fontSize: 16,
                                 ),
                               ),
@@ -208,12 +213,91 @@ class _SpotlightState extends State<Spotlight> {
         tooltip: name,
         onPressed: tap,
         style: IconButton.styleFrom(
-          foregroundColor: Colors.white,
-          side: const BorderSide(color: Color(0xff9da9f1)),
+          foregroundColor: canvas,
+          side: BorderSide(color: canvas.withValues(alpha: .36)),
           minimumSize: const Size(44, 44),
         ),
         icon: Icon(icon, size: 17),
       );
+}
+
+class _FloatingShoe extends StatefulWidget {
+  const _FloatingShoe({
+    required this.image,
+    required this.useParallax,
+    required this.lift,
+  });
+  final String image;
+  final bool useParallax;
+  final double lift;
+
+  @override
+  State<_FloatingShoe> createState() => _FloatingShoeState();
+}
+
+class _FloatingShoeState extends State<_FloatingShoe> {
+  Offset pointer = Offset.zero;
+
+  void aim(Offset target) {
+    if (target != pointer) setState(() => pointer = target);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = prefersReducedMotion(context);
+    final interactive = widget.useParallax && !reduced;
+    return LayoutBuilder(
+      builder: (context, box) {
+        return MouseRegion(
+          onHover: interactive
+              ? (event) {
+                  if (event.kind != PointerDeviceKind.mouse) return;
+                  final x = event.localPosition.dx / box.maxWidth - .5;
+                  final y = event.localPosition.dy / box.maxHeight - .5;
+                  aim(Offset(x * 14, y * 8));
+                }
+              : null,
+          onExit: (_) => aim(Offset.zero),
+          child: TweenAnimationBuilder<Offset>(
+            tween: Tween(
+              begin: Offset.zero,
+              end: interactive ? pointer : Offset.zero,
+            ),
+            duration: motion(context, 165),
+            curve: Curves.easeOutCubic,
+            builder: (_, offset, child) => Transform.translate(
+              offset: interactive ? offset : Offset.zero,
+              child: child,
+            ),
+            child: AnimatedSwitcher(
+              duration: motion(context, 220),
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey(widget.image),
+                tween: Tween(begin: 0, end: 1),
+                duration: motion(context, 1500),
+                builder: (_, progress, child) {
+                  // A single lift and landing keeps the resting storefront idle.
+                  final lift = reduced
+                      ? 0.0
+                      : -widget.lift * math.sin(progress * math.pi);
+                  return Transform.translate(
+                    offset: Offset(0, lift),
+                    child: child,
+                  );
+                },
+                child: Transform.rotate(
+                  angle: -.18,
+                  child: RepaintBoundary(
+                    child: SizedBox.expand(child: ProductPhoto(widget.image)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _TrackArtwork extends CustomPainter {
@@ -221,7 +305,7 @@ class _TrackArtwork extends CustomPainter {
   final bool stacked;
   @override
   void paint(Canvas c, Size s) {
-    c.drawRect(Offset.zero & s, Paint()..color = const Color(0xff293fbf));
+    c.drawRect(Offset.zero & s, Paint()..color = ink);
     c.save();
     c.translate(
       s.width * (stacked ? .85 : .83),
@@ -239,10 +323,10 @@ class _TrackArtwork extends CustomPainter {
         inner.inflate(radius * .8),
         Radius.circular(radius * 2),
       ),
-      Paint()..color = const Color(0xff354dce),
+      Paint()..color = const Color(0xff292e29),
     );
     final line = Paint()
-      ..color = const Color(0xff7385e0)
+      ..color = lime.withValues(alpha: .25)
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
     for (var i = 0; i < 8; i++) {

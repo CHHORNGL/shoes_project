@@ -1,9 +1,13 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/collection.dart';
 import '../models/shoe.dart';
 import '../state/app_store.dart';
+import 'store_loading.dart';
+import 'store_motion.dart';
 import 'store_shell.dart';
 import 'store_style.dart';
 
@@ -16,94 +20,124 @@ class ShoeCard extends StatefulWidget {
 
 class _ShoeCardState extends State<ShoeCard> {
   bool hovering = false;
+  // Each occurrence has its own tag, including the same shoe in other grids.
+  final flightTag = Object();
+
+  void openProduct() =>
+      visit(context, productRoute(widget.shoe), arguments: flightTag);
+
   @override
   Widget build(BuildContext context) {
     final shoe = widget.shoe;
+    final raised = hovering && !prefersReducedMotion(context);
     final saved = context.select<AppStore, bool>(
       (store) => store.isFavourite(shoe),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              ColoredBox(
-                color: stone,
-                child: InkWell(
-                  onHover: (v) => setState(() => hovering = v),
-                  onTap: () => visit(context, productRoute(shoe)),
-                  child: Semantics(
-                    label: 'View ${shoe.name}',
-                    link: true,
-                    linkUrl: Uri.parse('#${productRoute(shoe)}'),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
-                      child: AnimatedScale(
-                        scale: hovering ? 1.065 : 1,
-                        duration: motion(context),
-                        child: ProductPhoto(shoe.image),
+    return MouseRegion(
+      onEnter: (event) {
+        if (event.kind == PointerDeviceKind.mouse) {
+          setState(() => hovering = true);
+        }
+      },
+      onExit: (_) {
+        if (hovering) setState(() => hovering = false);
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Material(
+              color: hovering ? const Color(0xffe9e6dc) : stone,
+              elevation: raised ? 3 : 0,
+              shadowColor: ink.withValues(alpha: .24),
+              animationDuration: motion(context, 180),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  InkWell(
+                    onTap: openProduct,
+                    child: Semantics(
+                      label: 'View ${shoe.name}',
+                      button: true,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
+                        child: AnimatedScale(
+                          scale: raised ? 1.045 : 1,
+                          duration: motion(context),
+                          curve: Curves.easeOutCubic,
+                          child: ProductPhoto(shoe.image, flightTag: flightTag),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-              Positioned(
-                top: 3,
-                right: 3,
-                child: IconButton(
-                  tooltip: saved ? 'Unsave ${shoe.name}' : 'Save ${shoe.name}',
-                  onPressed: () =>
-                      context.read<AppStore>().toggleFavourite(shoe),
-                  icon: Icon(
-                    saved ? Icons.favorite : Icons.favorite_border,
-                    size: 19,
-                    color: saved ? blue : ink,
+                  Positioned(
+                    top: 3,
+                    right: 3,
+                    child: IconButton(
+                      tooltip: saved
+                          ? 'Unsave ${shoe.name}'
+                          : 'Save ${shoe.name}',
+                      onPressed: () =>
+                          context.read<AppStore>().toggleFavourite(shoe),
+                      style: IconButton.styleFrom(
+                        backgroundColor: saved ? lime : canvas,
+                        foregroundColor: ink,
+                        minimumSize: const Size(42, 42),
+                      ),
+                      icon: FeedbackIcon(
+                        saved ? Icons.favorite : Icons.favorite_border,
+                        size: 19,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-        ),
-        InkWell(
-          onTap: () => visit(context, productRoute(shoe)),
-          child: Padding(
-            padding: const EdgeInsets.only(top: 10, bottom: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  collectionOf(shoe).toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: label.copyWith(color: muted, fontSize: 9.5),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  shoe.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    height: 1.16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(money(shoe.price), style: const TextStyle(fontSize: 14)),
-              ],
             ),
           ),
-        ),
-      ],
+          InkWell(
+            onTap: openProduct,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    collectionOf(shoe).toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: label.copyWith(color: muted, fontSize: 9.5),
+                  ),
+                  const SizedBox(height: 5),
+                  Semantics(
+                    button: true,
+                    label: 'View ${shoe.name}',
+                    child: Text(
+                      shoe.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        height: 1.16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(money(shoe.price), style: const TextStyle(fontSize: 14)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class ShoeGrid extends StatelessWidget {
-  const ShoeGrid(this.shoes, {super.key});
+  const ShoeGrid(this.shoes, {super.key, this.loading = false});
   final List<Shoe> shoes;
+  final bool loading;
   @override
   Widget build(BuildContext context) => SliverLayoutBuilder(
     builder: (context, constraints) {
@@ -115,38 +149,35 @@ class ShoeGrid extends StatelessWidget {
           : 2;
       final gap = w < 580 ? 12.0 : 20.0;
       final cardWidth = (w - (columns - 1) * gap) / columns;
+      final extent =
+          cardWidth * .79 +
+          102 * MediaQuery.textScalerOf(context).scale(14) / 14;
+      const rowGap = 18.0;
+      final placeholders = loading && shoes.isEmpty;
       return SliverGrid.builder(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: columns,
-          mainAxisExtent:
-              cardWidth * .79 +
-              102 * MediaQuery.textScalerOf(context).scale(14) / 14,
+          mainAxisExtent: extent,
           crossAxisSpacing: gap,
-          mainAxisSpacing: 18,
+          mainAxisSpacing: rowGap,
         ),
-        itemCount: shoes.length,
-        itemBuilder: (_, i) => _Reveal(
-          key: ValueKey(shoes[i].name),
-          child: ShoeCard(shoe: shoes[i]),
-        ),
+        itemCount: placeholders ? columns : shoes.length,
+        itemBuilder: (_, i) {
+          if (placeholders) return LoadingCard(announce: i == 0);
+          final top = (i ~/ columns) * (extent + rowGap);
+          final start = constraints.scrollOffset;
+          final visible =
+              constraints.remainingPaintExtent > 0 &&
+              top < start + constraints.remainingPaintExtent &&
+              top + extent > start;
+          return StoreEntrance(
+            key: ObjectKey(shoes[i]),
+            visible: visible,
+            delayMs: (i % columns) * 42,
+            child: ShoeCard(shoe: shoes[i]),
+          );
+        },
       );
     },
-  );
-}
-
-// Built on demand by the sliver as each row approaches the viewport.
-class _Reveal extends StatelessWidget {
-  const _Reveal({super.key, required this.child});
-  final Widget child;
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: motion(context, 260),
-    curve: Curves.easeOut,
-    child: child,
-    builder: (_, value, child) => Transform.translate(
-      offset: Offset(0, (1 - value) * 8),
-      child: Opacity(opacity: .65 + .35 * value, child: child),
-    ),
   );
 }

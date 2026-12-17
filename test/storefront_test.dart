@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shoes_project/main.dart';
 import 'package:shoes_project/state/app_store.dart';
 import 'package:shoes_project/state/shoe_provider.dart';
+import 'package:shoes_project/widgets/shoe_card.dart';
 
 void main() {
   final store = AppStore.instance;
@@ -39,6 +40,67 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'catalog product action opens details and supports back navigation',
+    (tester) async {
+      await start(tester, '/shop', 390);
+      final product = find.bySemanticsLabel('View Nike Jordan').first;
+      expect(product, findsOneWidget);
+      await tester.ensureVisible(product);
+      await tester.tap(product);
+      await tester.pumpAndSettle();
+      expect(find.text('Select size'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Select size'))).pushNamed('/shop');
+      await tester.pumpAndSettle();
+      expect(find.text('ALL SHOES.'), findsOneWidget);
+      Navigator.of(tester.element(find.text('ALL SHOES.'))).pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Select size'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('the selected card photo travels into the detail page', (
+    tester,
+  ) async {
+    await start(tester, '/shop', 1024);
+    final source = find.descendant(
+      of: find.byType(ShoeCard).first,
+      matching: find.byType(Hero),
+    );
+    final tag = tester.widget<Hero>(source).tag;
+    final startBounds = tester.getRect(source);
+    await tester.tap(find.bySemanticsLabel('View Nike Jordan').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 110));
+    final photo = find.byWidgetPredicate(
+      (w) => w is Image && w.semanticLabel == 'Nike Jordan',
+    );
+    final flyingBounds = tester.getRect(photo);
+    await tester.pumpAndSettle();
+    final endBounds = tester.getRect(photo);
+    expect(tester.widget<Hero>(find.byType(Hero)).tag, same(tag));
+    expect(flyingBounds, isNot(startBounds));
+    expect(flyingBounds, isNot(endBounds));
+  });
+
+  testWidgets(
+    'reduced motion opens the shoe directly and keeps the size controls',
+    (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(reduceMotion: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await start(tester, '/shop', 390);
+      expect(find.byType(Hero), findsNothing);
+      await tester.tap(find.bySemanticsLabel('View Nike Jordan').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(Hero), findsNothing);
+      expect(find.text('40'), findsOneWidget);
+    },
+  );
 
   testWidgets('size selection, favourites and bag survive review', (
     tester,

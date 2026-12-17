@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/collection.dart';
 import '../../models/shoe.dart';
 import '../../state/app_store.dart';
+import '../../widgets/store_motion.dart';
 import '../../widgets/store_shell.dart';
 import '../../widgets/store_style.dart';
 
@@ -16,6 +19,40 @@ class DetailsScreen extends StatefulWidget {
 
 class _DetailsScreenState extends State<DetailsScreen> {
   int? selected;
+  bool justAdded = false;
+  Timer? feedbackTimer;
+
+  @override
+  void dispose() {
+    feedbackTimer?.cancel();
+    super.dispose();
+  }
+
+  void addToBag() {
+    final size = selected;
+    if (size == null) return;
+    context.read<AppStore>().addToCart(widget.shoe, size);
+    feedbackTimer?.cancel();
+    setState(() => justAdded = true);
+    feedbackTimer = Timer(const Duration(milliseconds: 1250), () {
+      setState(() => justAdded = false);
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Size $size added to your bag'),
+          action: SnackBarAction(
+            label: 'View bag',
+            onPressed: () => visit(context, '/bag'),
+          ),
+        ),
+        snackBarAnimationStyle: prefersReducedMotion(context)
+            ? AnimationStyle.noAnimation
+            : null,
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final shoe = widget.shoe;
@@ -50,34 +87,22 @@ class _DetailsScreenState extends State<DetailsScreen> {
                 ChoiceChip(
                   label: Text('$size'),
                   selected: selected == size,
-                  onSelected: (_) => setState(() => selected = size),
+                  onSelected: (_) => setState(() {
+                    selected = size;
+                    justAdded = false;
+                  }),
                 ),
             ],
           ),
         const SizedBox(height: 22),
         StoreAction(
           selected == null ? 'Select a size to add' : 'Add to bag',
-          selected == null
-              ? null
-              : () {
-                  context.read<AppStore>().addToCart(shoe, selected!);
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      SnackBar(
-                        content: Text('Size $selected added to your bag'),
-                        action: SnackBarAction(
-                          label: 'View bag',
-                          onPressed: () => visit(context, '/bag'),
-                        ),
-                      ),
-                    );
-                },
-          icon: Icons.shopping_bag_outlined,
+          selected == null ? null : addToBag,
+          icon: justAdded ? Icons.check : Icons.shopping_bag_outlined,
         ),
         const SizedBox(height: 6),
         TextButton.icon(
-          icon: Icon(saved ? Icons.favorite : Icons.favorite_border),
+          icon: FeedbackIcon(saved ? Icons.favorite : Icons.favorite_border),
           label: Text(saved ? 'Remove from saved' : 'Save pair'),
           onPressed: () => context.read<AppStore>().toggleFavourite(shoe),
         ),
@@ -89,7 +114,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
         color: stone,
         child: Padding(
           padding: const EdgeInsets.all(22),
-          child: ProductPhoto(shoe.image, description: shoe.name),
+          child: ProductPhoto(
+            shoe.image,
+            description: shoe.name,
+            flightTag: ModalRoute.settingsOf(context)?.arguments,
+          ),
         ),
       ),
     );

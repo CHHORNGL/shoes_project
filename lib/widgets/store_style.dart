@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-const ink = Color(0xff141615);
-const blue = Color(0xff263fc7);
-const lime = Color(0xffddff59);
-const stone = Color(0xfff2f2ee);
-const muted = Color(0xff59605b);
-const hairline = Color(0xffd8dad3);
-const canvas = Color(0xfffcfcf8);
+import 'store_motion.dart';
+
+const ink = Color(0xff202420);
+const blue = Color(0xff4f5b4b);
+const lime = Color(0xffd9f274);
+const stone = Color(0xfff0eee7);
+const muted = Color(0xff666960);
+const hairline = Color(0xffe3e0d7);
+const canvas = Color(0xfffbf9f3);
 
 TextStyle display(double size, {Color color = ink}) => TextStyle(
   fontFamily: 'Track',
@@ -24,10 +26,6 @@ const label = TextStyle(
   height: 1.4,
 );
 String money(double value) => '\$${value.toStringAsFixed(2)}';
-Duration motion(BuildContext context, [int milliseconds = 220]) =>
-    MediaQuery.disableAnimationsOf(context)
-    ? Duration.zero
-    : Duration(milliseconds: milliseconds);
 double gutter(double width) =>
     width < 600 ? 18 : (width * .046).clamp(28, 84).toDouble();
 
@@ -67,12 +65,12 @@ class StoreAction extends StatelessWidget {
     this.onTap, {
     super.key,
     this.light = false,
-    this.icon = Icons.arrow_forward,
+    this.icon,
   });
   final String text;
   final VoidCallback? onTap;
   final bool light;
-  final IconData icon;
+  final IconData? icon;
   @override
   Widget build(BuildContext context) => FilledButton(
     onPressed: onTap,
@@ -83,14 +81,30 @@ class StoreAction extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
       shape: const RoundedRectangleBorder(),
       textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+      animationDuration: motion(context, 140),
+      foregroundBuilder: (context, states, child) {
+        final scale = states.contains(WidgetState.pressed)
+            ? .966
+            : states.contains(WidgetState.hovered)
+            ? 1.018
+            : 1.0;
+        return AnimatedScale(
+          scale: prefersReducedMotion(context) ? 1 : scale,
+          duration: motion(context, 120),
+          curve: Curves.easeOutCubic,
+          child: child,
+        );
+      },
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Flexible(child: Text(text)),
-        const SizedBox(width: 18),
-        Icon(icon, size: 18),
+        if (icon case final value?) ...[
+          const SizedBox(width: 14),
+          FeedbackIcon(value, size: 18),
+        ],
       ],
     ),
   );
@@ -102,10 +116,12 @@ class ProductPhoto extends StatelessWidget {
     super.key,
     this.description,
     this.fit = BoxFit.contain,
+    this.flightTag,
   });
   final String path;
   final String? description;
   final BoxFit fit;
+  final Object? flightTag;
   static const _webp = {
     'assets/images/shoe2.png': 'assets/catalog/shoe2.webp',
     'assets/images/shoe4.png': 'assets/catalog/shoe4.webp',
@@ -117,12 +133,27 @@ class ProductPhoto extends StatelessWidget {
     final provider = remote != null && {'https', 'http'}.contains(remote.scheme)
         ? NetworkImage(path) as ImageProvider
         : AssetImage(_webp[path] ?? path);
-    return Image(
+    final image = Image(
       image: provider,
       fit: fit,
       semanticLabel: description,
       excludeFromSemantics: description == null,
       filterQuality: FilterQuality.medium,
+      frameBuilder: provider is NetworkImage
+          ? (context, child, frame, cached) {
+              if (cached) return child;
+              return AnimatedSwitcher(
+                duration: motion(context, 160),
+                child: frame == null
+                    ? const FractionallySizedBox(
+                        widthFactor: .68,
+                        heightFactor: .32,
+                        child: ColoredBox(color: Color(0x20777b70)),
+                      )
+                    : child,
+              );
+            }
+          : null,
       errorBuilder: (_, _, _) => const Center(
         child: Icon(
           Icons.image_not_supported_outlined,
@@ -131,6 +162,10 @@ class ProductPhoto extends StatelessWidget {
         ),
       ),
     );
+    final tag = flightTag;
+    return tag != null && !prefersReducedMotion(context)
+        ? Hero(tag: tag, child: image)
+        : image;
   }
 }
 
@@ -145,9 +180,12 @@ class PageIntro extends StatelessWidget {
       const SizedBox(height: 8),
       Semantics(
         header: true,
-        child: Text(
-          title,
-          style: display(MediaQuery.sizeOf(context).width < 600 ? 44 : 64),
+        label: title,
+        child: ExcludeSemantics(
+          child: Text(
+            title,
+            style: display(MediaQuery.sizeOf(context).width < 600 ? 44 : 64),
+          ),
         ),
       ),
     ],
@@ -167,18 +205,35 @@ class EmptyPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 44),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
-        ),
-        const SizedBox(height: 8),
-        Text(message),
-        const SizedBox(height: 20),
-        StoreAction(action, onTap),
-      ],
+    child: Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: '$title $message',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            label: title,
+            child: ExcludeSemantics(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 24,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Semantics(
+            label: message,
+            child: ExcludeSemantics(child: Text(message)),
+          ),
+          const SizedBox(height: 20),
+          StoreAction(action, onTap),
+        ],
+      ),
     ),
   );
 }

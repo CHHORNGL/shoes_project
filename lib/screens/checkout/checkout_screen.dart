@@ -41,29 +41,47 @@ class CheckoutScreen extends StatelessWidget {
                         trailing: Text(money(item.quantity * item.shoe.price)),
                       ),
                     const Divider(),
-                    _row('Subtotal', store.totalPrice()),
-                    _row('Shipping', shipping),
-                    const Divider(),
-                    _row('Order total', store.totalPrice() + shipping),
+                    Semantics(
+                      container: true,
+                      label:
+                          'Order totals. Subtotal ${money(store.totalPrice())}. '
+                          'Shipping ${money(shipping)}. '
+                          'Order total ${money(store.totalPrice() + shipping)}.',
+                      child: Column(
+                        children: [
+                          _row('Subtotal', store.totalPrice()),
+                          _row('Shipping', shipping),
+                          const Divider(),
+                          _row('Order total', store.totalPrice() + shipping),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 24),
                     Container(
                       color: stone,
                       padding: const EdgeInsets.all(20),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Online payment unavailable',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
+                      child: Semantics(
+                        container: true,
+                        liveRegion: true,
+                        label:
+                            'Online payment unavailable. Your bag is saved on this device. '
+                            'Online orders will open when the store connects a payment provider.',
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Online payment unavailable',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            'Your bag is saved on this device. Online orders will open when the store connects a payment provider.',
-                          ),
-                        ],
+                            SizedBox(height: 8),
+                            Text(
+                              'Your bag is saved on this device. Online orders will open when the store connects a payment provider.',
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),

@@ -23,7 +23,7 @@ class NotificationsScreen extends StatelessWidget {
               const SizedBox(height: 20),
               if (items.isEmpty)
                 EmptyPanel(
-                  'You’re up to date.',
+                  'You are up to date.',
                   'Order updates appear here.',
                   'Browse shoes',
                   () => visit(context, '/shop'),
