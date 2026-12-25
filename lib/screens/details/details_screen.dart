@@ -20,6 +20,7 @@ class DetailsScreen extends StatefulWidget {
 class _DetailsScreenState extends State<DetailsScreen> {
   int? selected;
   bool justAdded = false;
+  bool zoomed = false;
   Timer? feedbackTimer;
 
   @override
@@ -41,6 +42,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          showCloseIcon: false,
           content: Text('Size $size added to your bag'),
           action: SnackBarAction(
             label: 'View bag',
@@ -112,13 +115,37 @@ class _DetailsScreenState extends State<DetailsScreen> {
       aspectRatio: 1.28,
       child: ColoredBox(
         color: stone,
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child: ProductPhoto(
-            shoe.image,
-            description: shoe.name,
-            flightTag: ModalRoute.settingsOf(context)?.arguments,
-          ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ClipRect(
+              child: AnimatedScale(
+                duration: motion(context),
+                scale: zoomed ? 1.45 : 1,
+                child: Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: ProductPhoto(
+                    shoe.image,
+                    description: shoe.name,
+                    flightTag: ModalRoute.settingsOf(context)?.arguments,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 8,
+              bottom: 8,
+              child: IconButton.filledTonal(
+                tooltip: zoomed ? 'Reset image zoom' : 'Zoom product image',
+                style: IconButton.styleFrom(
+                  backgroundColor: canvas,
+                  foregroundColor: ink,
+                ),
+                icon: Icon(zoomed ? Icons.zoom_out : Icons.zoom_in),
+                onPressed: () => setState(() => zoomed = !zoomed),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -135,8 +162,19 @@ class _DetailsScreenState extends State<DetailsScreen> {
                   children: [
                     TextButton.icon(
                       icon: const Icon(Icons.west, size: 17),
-                      label: const Text('Collection'),
-                      onPressed: () => visit(context, '/shop'),
+                      label: Text(
+                        ModalRoute.settingsOf(context)?.arguments != null
+                            ? 'Back'
+                            : 'Collection',
+                      ),
+                      onPressed: () {
+                        if (ModalRoute.settingsOf(context)?.arguments != null &&
+                            Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        } else {
+                          visit(context, '/shop');
+                        }
+                      },
                     ),
                     const SizedBox(height: 14),
                     if (w >= 800)

@@ -26,7 +26,18 @@ flutter:
   uses-material-design: true
   
   assets:
-    - assets/images/
+    - assets/images/logo.jpg
+    - assets/images/logo1.jpg
+    - assets/images/profile.jpg
+    - assets/images/splash.jpg
+    - assets/images/shoe1.webp
+    - assets/images/shoe3.webp
+    - assets/images/shoe6.webp
+    - assets/images/shoe7.webp
+    - assets/images/shoe8.webp
+    - assets/images/shoes1.webp
+    - assets/images/shoes2.png
+    - assets/images/shoes3.png
     - assets/catalog/
   fonts:
     - family: Roboto

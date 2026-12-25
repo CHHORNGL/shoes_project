@@ -63,6 +63,7 @@ List<Shoe> getSeedShoes() {
           image: shoe.image,
           price: shoe.price,
           sizes: List<int>.from(shoe.sizes),
+          category: shoe.category,
         ),
       )
       .toList();

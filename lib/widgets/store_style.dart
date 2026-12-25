@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'store_motion.dart';
 
 const ink = Color(0xff202420);
-const blue = Color(0xff4f5b4b);
+const olive = Color(0xff4f5b4b);
 const lime = Color(0xffd9f274);
 const stone = Color(0xfff0eee7);
 const muted = Color(0xff666960);
@@ -54,7 +54,11 @@ class Brand extends StatelessWidget {
         ),
       ),
       SizedBox(width: size * .18),
-      Text('STRIDE', style: display(size, color: color)),
+      Text(
+        'STRIDE',
+        textScaler: TextScaler.noScaling,
+        style: display(size, color: color),
+      ),
     ],
   );
 }
@@ -79,7 +83,7 @@ class StoreAction extends StatelessWidget {
       foregroundColor: light ? ink : Colors.white,
       minimumSize: const Size(48, 48),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-      shape: const RoundedRectangleBorder(),
+      shape: const StadiumBorder(),
       textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
       animationDuration: motion(context, 140),
       foregroundBuilder: (context, states, child) {

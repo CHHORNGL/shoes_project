@@ -29,6 +29,11 @@ class _ShoeCardState extends State<ShoeCard> {
   @override
   Widget build(BuildContext context) {
     final shoe = widget.shoe;
+    final surface = switch (collectionOf(shoe)) {
+      'Basketball' => const Color(0xffe5e8dc),
+      'Running' => const Color(0xffe2e8e8),
+      _ => stone,
+    };
     final raised = hovering && !prefersReducedMotion(context);
     final saved = context.select<AppStore, bool>(
       (store) => store.isFavourite(shoe),
@@ -47,7 +52,9 @@ class _ShoeCardState extends State<ShoeCard> {
         children: [
           Expanded(
             child: Material(
-              color: hovering ? const Color(0xffe9e6dc) : stone,
+              color: hovering
+                  ? Color.alphaBlend(const Color(0x0d202420), surface)
+                  : surface,
               elevation: raised ? 3 : 0,
               shadowColor: ink.withValues(alpha: .24),
               animationDuration: motion(context, 180),
@@ -71,8 +78,8 @@ class _ShoeCardState extends State<ShoeCard> {
                     ),
                   ),
                   Positioned(
-                    top: 3,
-                    right: 3,
+                    top: 6,
+                    right: 6,
                     child: IconButton(
                       tooltip: saved
                           ? 'Unsave ${shoe.name}'
@@ -82,7 +89,7 @@ class _ShoeCardState extends State<ShoeCard> {
                       style: IconButton.styleFrom(
                         backgroundColor: saved ? lime : canvas,
                         foregroundColor: ink,
-                        minimumSize: const Size(42, 42),
+                        minimumSize: const Size(48, 48),
                       ),
                       icon: FeedbackIcon(
                         saved ? Icons.favorite : Icons.favorite_border,
@@ -97,7 +104,7 @@ class _ShoeCardState extends State<ShoeCard> {
           InkWell(
             onTap: openProduct,
             child: Padding(
-              padding: const EdgeInsets.only(top: 10, bottom: 4),
+              padding: const EdgeInsets.only(top: 12, bottom: 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -123,7 +130,13 @@ class _ShoeCardState extends State<ShoeCard> {
                     ),
                   ),
                   const SizedBox(height: 5),
-                  Text(money(shoe.price), style: const TextStyle(fontSize: 14)),
+                  Text(
+                    money(shoe.price),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -142,7 +155,10 @@ class ShoeGrid extends StatelessWidget {
   Widget build(BuildContext context) => SliverLayoutBuilder(
     builder: (context, constraints) {
       final w = constraints.crossAxisExtent;
-      final columns = w >= 900
+      final largeText = MediaQuery.textScalerOf(context).scale(16) >= 24;
+      final columns = largeText && w < 460
+          ? 1
+          : w >= 900
           ? 4
           : w >= 580
           ? 3

@@ -1,6 +1,6 @@
 ﻿# STRIDE footwear store
 
-STRIDE is a responsive Flutter storefront for the existing Phnom Penh shoe catalog. Web visitors can browse immediately. The native app retains its onboarding entry point.
+STRIDE is a responsive Flutter storefront for the existing Phnom Penh shoe catalog. Web visitors can browse immediately. New native users can complete or skip the three-step introduction. Returning users open the storefront directly.
 
 ## Local preview
 
@@ -21,13 +21,13 @@ node tool/preview.mjs
 
 ## Catalog and checkout
 
-The web build starts with the eight products in `lib/data/shoe_data.dart`. Supply an absolute catalog API base URL at build or run time to load live inventory.
+Release builds start with the eight products in `lib/data/shoe_data.dart`. Supply an absolute catalog API base URL at build or run time to load live inventory.
 
 ```powershell
 flutter run -d chrome --dart-define=SHOE_API_URL=http://localhost:3000
 ```
 
-The client reads `GET /shoes` and retains the existing `POST /shoes` integration. A configured API can return bundled image paths or image URLs. Configure the API and image host to allow the storefront origin when serving them from another domain. The Android emulator default remains `http://10.0.2.2:3000`.
+The client reads `GET /shoes` and retains the existing `POST /shoes` integration. A configured API can return bundled image paths or image URLs. Configure the API and image host to allow the storefront origin when serving them from another domain. Debug builds targeting Android default to `http://10.0.2.2:3000`.
 
 Bags, saved pairs, profiles, existing orders and notifications use the original device-local preference keys. A profile stores an email address on the device. Checkout displays the existing shipping charge and order total. Accepting payments and fulfilling orders require a merchant backend and verified payment confirmation.
 

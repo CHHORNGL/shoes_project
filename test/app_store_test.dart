@@ -1,7 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:shoes_project/data/shoe_data.dart';
-import 'package:shoes_project/models/order_item.dart';
 import 'package:shoes_project/state/app_store.dart';
 
 Future<void> _settleStore() async {
@@ -30,31 +31,37 @@ void main() {
     expect(store.cartItems.first.quantity, 1);
   });
 
-  test('checkout creates confirmed order and notification', () async {
-    store.addToCart(shoes.first, shoes.first.sizes.first);
+  test('persisted legacy orders and notifications survive bag edits', () async {
+    final item = {'shoe': shoes.first.toJson(), 'size': 40, 'quantity': 1};
+    await store.resetForTesting(
+      mockValues: {
+        'orders': jsonEncode([
+          {
+            'id': 'legacy',
+            'items': [item],
+            'total': 220.89,
+            'date': '2025-05-06',
+            'status': 'confirmed',
+          },
+        ]),
+        'notifications_today': jsonEncode([
+          {
+            'id': 'receipt',
+            'title': 'Order confirmed',
+            'subtitle': 'Prior order',
+            'image': shoes.first.image,
+            'type': 'orderUpdate',
+          },
+        ]),
+      },
+    );
+    store.addToCart(shoes.first, 40);
+    store.markNotificationAsRead(store.notificationsToday.single);
     await _settleStore();
-
-    final OrderItem? order = store.placeCurrentCartOrder(totalPrice: store.totalPrice() + 20.90);
-    await _settleStore();
-
-    expect(order, isNotNull);
-    expect(order!.id, startsWith('ORD-'));
-    expect(order.status, OrderStatus.confirmed);
-    expect(store.cartItems, isEmpty);
-    expect(store.orders.first.id, order.id);
-    expect(store.notificationsToday.first.type.name, 'orderUpdate');
-  });
-
-  test('store reload keeps persisted orders and notifications', () async {
-    store.addToCart(shoes[1], shoes[1].sizes.first);
-    await _settleStore();
-    final order = store.placeCurrentCartOrder(totalPrice: store.totalPrice() + 20.90);
-    await _settleStore();
-
     await store.load();
-
-    expect(store.orders, isNotEmpty);
-    expect(store.orders.first.id, order!.id);
-    expect(store.notificationsToday.any((item) => item.id == 'notif-${order.id}'), isTrue);
+    expect(store.orders.single.id, 'legacy');
+    expect(store.orders.single.items.single.size, 40);
+    expect(store.notificationsToday.single.isRead, isTrue);
+    expect(store.cartItems.single.quantity, 1);
   });
 }

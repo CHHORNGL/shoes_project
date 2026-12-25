@@ -49,11 +49,8 @@ class Shoe {
   static double _readDouble(Map<String, dynamic> json, List<String> keys) {
     for (final key in keys) {
       final value = json[key];
-      if (value is num) return value.toDouble();
-      if (value is String) {
-        final parsed = double.tryParse(value);
-        if (parsed != null) return parsed;
-      }
+      final price = value is num ? value.toDouble() : double.tryParse('$value');
+      if (price != null && price.isFinite && price >= 0) return price;
     }
     throw FormatException('Missing required numeric field: ${keys.first}');
   }

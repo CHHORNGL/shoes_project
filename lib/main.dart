@@ -8,7 +8,7 @@ import 'screens/details/details_screen.dart';
 import 'screens/favourite/favourite_screen.dart';
 import 'screens/main_screen.dart';
 import 'screens/notifications/notifications_screen.dart';
-import 'screens/onboarding/splash_screen.dart';
+import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/orders/order_history_screen.dart';
 import 'screens/profile/profile_screen.dart';
 import 'screens/search/search_screen.dart';
@@ -48,7 +48,7 @@ class MyApp extends StatelessWidget {
       scaffoldBackgroundColor: canvas,
       colorScheme: const ColorScheme.light(
         primary: ink,
-        secondary: blue,
+        secondary: olive,
         surface: canvas,
         onSurface: ink,
       ),
@@ -70,7 +70,7 @@ class MyApp extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(4)),
         ),
-        selectedColor: Color(0xffe2e6fd),
+        selectedColor: lime,
         labelStyle: TextStyle(color: ink),
       ),
       snackBarTheme: const SnackBarThemeData(
@@ -79,7 +79,13 @@ class MyApp extends StatelessWidget {
       ),
     ),
     onGenerateInitialRoutes: (name) => [
-      _route(RouteSettings(name: !kIsWeb && name == '/' ? '/welcome' : name)),
+      _route(
+        RouteSettings(
+          name: !kIsWeb && name == '/' && !AppStore.instance.hasSeenWelcome
+              ? '/welcome'
+              : name,
+        ),
+      ),
     ],
     onGenerateRoute: _route,
   );
@@ -87,7 +93,9 @@ class MyApp extends StatelessWidget {
     final parts = Uri.tryParse(settings.name ?? '/')?.pathSegments ?? [];
     final page = switch (parts) {
       [] => const MainScreen(),
-      ['welcome'] => const SplashScreen(),
+      ['welcome'] => const OnboardingScreen(step: 0),
+      ['welcome', '2'] => const OnboardingScreen(step: 1),
+      ['welcome', '3'] => const OnboardingScreen(step: 2),
       ['shop'] => const SearchScreen(),
       ['shop', final category] => SearchScreen(category: category),
       ['search'] => const SearchScreen(focusSearch: true),
@@ -102,6 +110,13 @@ class MyApp extends StatelessWidget {
     };
     final productFlight =
         parts.firstOrNull == 'product' && settings.arguments != null;
+    final accessibility =
+        WidgetsBinding.instance.platformDispatcher.accessibilityFeatures;
+    final reduced =
+        accessibility.disableAnimations || accessibility.reduceMotion;
+    if (!kIsWeb && !reduced) {
+      return MaterialPageRoute(settings: settings, builder: (_) => page);
+    }
     return PageRouteBuilder(
       settings: settings,
       pageBuilder: (_, _, _) => Title(
@@ -111,9 +126,15 @@ class MyApp extends StatelessWidget {
         color: ink,
         child: page,
       ),
-      transitionDuration: Duration(milliseconds: productFlight ? 330 : 200),
+      transitionDuration: reduced
+          ? Duration.zero
+          : Duration(milliseconds: productFlight ? 330 : 200),
       reverseTransitionDuration: Duration(
-        milliseconds: productFlight ? 260 : 160,
+        milliseconds: reduced
+            ? 0
+            : productFlight
+            ? 260
+            : 160,
       ),
       transitionsBuilder: (context, animation, _, child) {
         if (prefersReducedMotion(context)) return child;

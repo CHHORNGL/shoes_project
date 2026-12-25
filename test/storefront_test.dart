@@ -48,6 +48,7 @@ void main() {
       final product = find.bySemanticsLabel('View Nike Jordan').first;
       expect(product, findsOneWidget);
       await tester.ensureVisible(product);
+      await tester.pumpAndSettle();
       await tester.tap(product);
       await tester.pumpAndSettle();
       expect(find.text('Select size'), findsOneWidget);
@@ -110,6 +111,7 @@ void main() {
     await tester.tap(find.text('40'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Save pair'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save pair'));
     await tester.pumpAndSettle();
     expect(store.favourites.single.name, 'Nike Jordan');
@@ -141,8 +143,92 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No pairs found.'), findsOneWidget);
     await tester.ensureVisible(find.text('Clear filters'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Clear filters'));
     await tester.pumpAndSettle();
     expect(find.text('8 pairs'), findsOneWidget);
+  });
+
+  testWidgets('landscape onboarding can finish and cannot reopen via back', (
+    tester,
+  ) async {
+    await start(tester, '/welcome', 844);
+    tester.view.physicalSize = const Size(844, 390);
+    await tester.pumpAndSettle();
+    for (final action in ['Next', 'Next', 'Get Started']) {
+      final target = find.text(action);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('MADE TO'), findsOneWidget);
+    expect(Navigator.canPop(tester.element(find.text('MADE TO'))), isFalse);
+    await store.load();
+    expect(store.hasSeenWelcome, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('price sorting changes the first pair in both directions', (
+    tester,
+  ) async {
+    await start(tester, '/shop', 1200);
+    await tester.tap(find.text('Featured'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Price: low to high').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ShoeCard>(find.byType(ShoeCard).first).shoe.name,
+      'Nike Club Max',
+    );
+    await tester.tap(find.text('Price: low to high').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Price: high to low').last);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ShoeCard>(find.byType(ShoeCard).first).shoe.name,
+      'Kobe 1 Protro',
+    );
+  });
+
+  testWidgets('small phone supports large type through bag and checkout', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await start(tester, '/product/Nike%20Jordan', 320);
+    final size = find.text('40');
+    await tester.ensureVisible(size);
+    await tester.pumpAndSettle();
+    await tester.tap(size);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add to bag'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add to bag'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View bag'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Review checkout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Review checkout'));
+    await tester.pumpAndSettle();
+    expect(find.text('Online payment unavailable'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('large type keeps the spotlight and navigation usable', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await start(tester, '/shop', 320);
+    Navigator.of(tester.element(find.text('ALL SHOES.'))).pushNamed('/');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Open menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Running').first);
+    await tester.pumpAndSettle();
+    expect(find.text('RUNNING.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

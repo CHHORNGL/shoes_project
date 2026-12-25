@@ -9,10 +9,12 @@ class ShoeApiService {
   ShoeApiService({String? baseUrl})
     : baseUrl = (baseUrl ?? defaultBaseUrl).replaceFirst(RegExp(r'/+$'), '');
 
-  static const String defaultBaseUrl = String.fromEnvironment(
-    'SHOE_API_URL',
-    defaultValue: kIsWeb ? '' : 'http://10.0.2.2:3000',
-  );
+  static String get defaultBaseUrl =>
+      const bool.hasEnvironment('SHOE_API_URL')
+      ? const String.fromEnvironment('SHOE_API_URL')
+      : !kIsWeb && kDebugMode && defaultTargetPlatform == TargetPlatform.android
+      ? 'http://10.0.2.2:3000'
+      : '';
 
   final String baseUrl;
 
@@ -40,6 +42,7 @@ class ShoeApiService {
             'image': shoe.image,
             'price': shoe.price,
             'sizes': shoe.sizes.join(','),
+            if (shoe.category != null) 'category': shoe.category,
           }),
         )
         .timeout(const Duration(seconds: 3));

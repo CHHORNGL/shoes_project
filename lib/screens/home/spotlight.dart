@@ -18,6 +18,7 @@ class Spotlight extends StatefulWidget {
 
 class _SpotlightState extends State<Spotlight> {
   int index = 0;
+  final flightTag = Object();
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
@@ -41,9 +42,14 @@ class _SpotlightState extends State<Spotlight> {
             children: [
               Container(height: 2, width: 24, color: lime),
               const SizedBox(width: 10),
-              Text(
-                'THE SNEAKER EDIT',
-                style: label.copyWith(color: Colors.white, letterSpacing: 2.3),
+              Flexible(
+                child: Text(
+                  'THE SNEAKER EDIT',
+                  style: label.copyWith(
+                    color: Colors.white,
+                    letterSpacing: 2.3,
+                  ),
+                ),
               ),
             ],
           ),
@@ -70,7 +76,7 @@ class _SpotlightState extends State<Spotlight> {
           ),
           const SizedBox(height: 14),
           const Text(
-            'Court icons, road runners and everyday pairs.',
+            'Find your next pair for the court, the road or the everyday.',
             style: TextStyle(color: canvas, fontSize: 16, height: 1.4),
           ),
           const SizedBox(height: 20),
@@ -84,125 +90,142 @@ class _SpotlightState extends State<Spotlight> {
       );
       final art = item == null
           ? const SizedBox.shrink()
-          : Stack(
-              fit: StackFit.expand,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    stacked ? 12 : 0,
-                    4,
-                    stacked ? 16 : 25,
-                    38,
-                  ),
-                  child: Semantics(
-                    button: true,
-                    label: 'View ${item.name}',
-                    child: InkWell(
-                      onTap: () => visit(context, productRoute(item)),
-                      child: _FloatingShoe(
-                        image: item.image,
-                        useParallax: !stacked && w >= 1024,
-                        lift: stacked ? 4 : 7,
+          : CustomPaint(
+              painter: const _CourtArtwork(),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      stacked ? 12 : 0,
+                      12,
+                      stacked ? 16 : 25,
+                      64,
+                    ),
+                    child: Semantics(
+                      button: true,
+                      label: 'View ${item.name}',
+                      child: InkWell(
+                        onTap: () => visit(
+                          context,
+                          productRoute(item),
+                          arguments: flightTag,
+                        ),
+                        child: HeroMode(
+                          enabled: !prefersReducedMotion(context),
+                          child: Hero(
+                            tag: flightTag,
+                            child: _FloatingShoe(
+                              image: item.image,
+                              useParallax: !stacked && w >= 1024,
+                              lift: stacked ? 4 : 7,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  left: stacked ? side : 12,
-                  right: side,
-                  bottom: 12,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextButton(
-                          style: TextButton.styleFrom(
-                            alignment: Alignment.centerLeft,
-                            foregroundColor: canvas,
-                          ),
-                          onPressed: () => visit(context, productRoute(item)),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'IN FOCUS   /   0${active + 1}',
-                                style: label.copyWith(color: lime, fontSize: 9),
-                              ),
-                              Text(
-                                item.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: canvas,
-                                  fontSize: 16,
+                  Positioned(
+                    left: stacked ? side : 30,
+                    right: stacked ? side : 30,
+                    bottom: 12,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              alignment: Alignment.centerLeft,
+                              foregroundColor: ink,
+                            ),
+                            onPressed: () => visit(
+                              context,
+                              productRoute(item),
+                              arguments: flightTag,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '${collectionOf(item).toUpperCase()}   /   ${money(item.price)}',
+                                  style: label.copyWith(
+                                    color: ink,
+                                    fontSize: 10,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                Text(
+                                  item.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: ink,
+                                    fontSize: 20,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      if (list.length > 1) ...[
-                        _arrow(
-                          Icons.arrow_back,
-                          'Previous featured shoe',
-                          () => setState(
-                            () => index =
-                                (active + list.length - 1) % list.length,
+                        if (list.length > 1) ...[
+                          _arrow(
+                            Icons.arrow_back,
+                            'Previous featured shoe',
+                            () => setState(
+                              () => index =
+                                  (active + list.length - 1) % list.length,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 5),
-                        _arrow(
-                          Icons.arrow_forward,
-                          'Next featured shoe',
-                          () => setState(
-                            () => index = (active + 1) % list.length,
+                          const SizedBox(width: 5),
+                          _arrow(
+                            Icons.arrow_forward,
+                            'Next featured shoe',
+                            () => setState(
+                              () => index = (active + 1) % list.length,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
       return ClipRect(
-        child: CustomPaint(
-          painter: _TrackArtwork(stacked),
+        child: ColoredBox(
+          color: ink,
           child: stacked
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: EdgeInsets.fromLTRB(side + 4, 28, side, 0),
+                      padding: EdgeInsets.fromLTRB(side, 24, side, 22),
                       child: copy,
                     ),
                     if (item != null)
                       SizedBox(
-                        height: (w * .55 + 48).clamp(224, 352).toDouble(),
+                        height: (w * .55 + 60).clamp(224, 352).toDouble(),
                         child: art,
                       ),
                   ],
                 )
-              : ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 420),
-                  child: Stack(
-                    children: [
-                      SizedBox(
-                        width: w * .43,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(side, 40, 0, 44),
-                          child: copy,
-                        ),
+              : Stack(
+                  children: [
+                    SizedBox(
+                      width: w * .46,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(side, 32, 26, 34),
+                        child: copy,
                       ),
-                      Positioned(
-                        top: 0,
-                        bottom: 0,
-                        right: 0,
-                        width: w * .57,
-                        child: art,
-                      ),
-                    ],
-                  ),
+                    ),
+                    Positioned(
+                      top: 0,
+                      bottom: 0,
+                      right: 0,
+                      width: w * .54,
+                      child: art,
+                    ),
+                  ],
                 ),
         ),
       );
@@ -213,9 +236,9 @@ class _SpotlightState extends State<Spotlight> {
         tooltip: name,
         onPressed: tap,
         style: IconButton.styleFrom(
-          foregroundColor: canvas,
-          side: BorderSide(color: canvas.withValues(alpha: .36)),
-          minimumSize: const Size(44, 44),
+          foregroundColor: ink,
+          side: BorderSide(color: ink.withValues(alpha: .38)),
+          minimumSize: const Size(48, 48),
         ),
         icon: Icon(icon, size: 17),
       );
@@ -300,45 +323,36 @@ class _FloatingShoeState extends State<_FloatingShoe> {
   }
 }
 
-class _TrackArtwork extends CustomPainter {
-  const _TrackArtwork(this.stacked);
-  final bool stacked;
+class _CourtArtwork extends CustomPainter {
+  const _CourtArtwork();
   @override
   void paint(Canvas c, Size s) {
-    c.drawRect(Offset.zero & s, Paint()..color = ink);
+    final bounds = Offset.zero & s;
+    c.drawRect(
+      bounds,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xffe9eccd), Color(0xffc2d1ab)],
+        ).createShader(bounds),
+    );
     c.save();
-    c.translate(
-      s.width * (stacked ? .85 : .83),
-      s.height * (stacked ? .81 : .48),
-    );
-    c.rotate(-math.pi / 5.1);
-    final radius = (stacked ? s.width : s.height) * .48;
-    final inner = Rect.fromCenter(
-      center: Offset.zero,
-      width: radius * 2.9,
-      height: radius * 1.38,
-    );
-    c.drawRRect(
-      RRect.fromRectAndRadius(
-        inner.inflate(radius * .8),
-        Radius.circular(radius * 2),
-      ),
-      Paint()..color = const Color(0xff292e29),
-    );
+    c.clipRect(bounds);
+    c.translate(s.width * .57, s.height * .39);
+    c.rotate(-math.pi / 7);
+    final radius = s.shortestSide * .47;
     final line = Paint()
-      ..color = lime.withValues(alpha: .25)
-      ..strokeWidth = 1
+      ..color = canvas.withValues(alpha: .66)
+      ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
-    for (var i = 0; i < 8; i++) {
-      final rect = inner.inflate(i * radius * .13);
-      c.drawRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2)),
-        line,
-      );
+    for (final scale in [.64, 1.65, 1.71]) {
+      c.drawCircle(Offset.zero, radius * scale, line);
     }
+    c.drawLine(Offset(0, -s.longestSide), Offset(0, s.longestSide), line);
     c.restore();
   }
 
   @override
-  bool shouldRepaint(_TrackArtwork old) => stacked != old.stacked;
+  bool shouldRepaint(_CourtArtwork old) => false;
 }

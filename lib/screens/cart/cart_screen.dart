@@ -29,8 +29,9 @@ class CartScreen extends StatelessWidget {
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
           const Divider(height: 28),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 12,
             children: [
               const Text('Subtotal'),
               Text(
@@ -45,7 +46,10 @@ class CartScreen extends StatelessWidget {
             style: TextStyle(color: muted),
           ),
           const SizedBox(height: 22),
-          StoreAction('Review checkout', () => visit(context, '/checkout')),
+          StoreAction(
+            'Review checkout',
+            () => visit(context, '/checkout', arguments: '/bag'),
+          ),
         ],
       ),
     );

@@ -66,6 +66,7 @@ class CategoryLinks extends StatelessWidget {
                               ],
                             ),
                           ),
+                          const Icon(Icons.north_east, size: 17),
                         ],
                       ),
                     ),

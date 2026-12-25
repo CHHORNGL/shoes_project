@@ -22,6 +22,11 @@ class AppStore extends ChangeNotifier {
   static const String _userEmailKey = 'user_email';
 
   SharedPreferences? _prefs;
+  bool get hasSeenWelcome => _prefs?.get('welcome_seen') == true;
+
+  Future<void> finishWelcome() async {
+    await _prefs?.setBool('welcome_seen', true);
+  }
 
   final List<CartItem> _cartItems = [];
   final List<OrderItem> _orders = [];
@@ -67,8 +72,9 @@ class AppStore extends ChangeNotifier {
       ..clear()
       ..addAll(_readList(_favouritesKey, Shoe.fromJson));
 
-    _isLoggedIn = _prefs?.getBool(_isLoggedInKey) ?? false;
-    _userEmail = _prefs?.getString(_userEmailKey);
+    _isLoggedIn = _prefs?.get(_isLoggedInKey) == true;
+    final email = _prefs?.get(_userEmailKey);
+    _userEmail = email is String ? email : null;
 
     notifyListeners();
   }
@@ -133,29 +139,6 @@ class AppStore extends ChangeNotifier {
     );
   }
 
-  OrderItem? placeCurrentCartOrder({required double totalPrice}) {
-    if (_cartItems.isEmpty) return null;
-
-    final DateTime now = DateTime.now();
-    final List<CartItem> purchasedItems = _cartItems
-        .map((item) => CartItem.fromJson(item.toJson()))
-        .toList();
-
-    final OrderItem newOrder = OrderItem(
-      id: _generateOrderId(now),
-      items: purchasedItems,
-      total: totalPrice,
-      date: now,
-      status: OrderStatus.confirmed,
-    );
-
-    _orders.insert(0, newOrder);
-    _addOrderNotification(order: newOrder);
-    _cartItems.clear();
-    _saveAll();
-    return newOrder;
-  }
-
   bool isFavourite(Shoe shoe) {
     return _favourites.any((item) => item.name == shoe.name);
   }
@@ -204,28 +187,6 @@ class AppStore extends ChangeNotifier {
     await load();
   }
 
-  void _addOrderNotification({required OrderItem order}) {
-    final CartItem firstItem = order.items.first;
-    final String title = order.totalItems == 1
-        ? 'Purchase Confirmed'
-        : 'Order Confirmed';
-    final String subtitle = order.totalItems == 1
-        ? '${firstItem.shoe.name} was purchased for \$${order.total.toStringAsFixed(2)}'
-        : '${order.totalItems} items were purchased for \$${order.total.toStringAsFixed(2)}';
-
-    _notificationsToday.insert(
-      0,
-      NotificationItem(
-        id: 'notif-${order.id}',
-        title: title,
-        subtitle: subtitle,
-        image: firstItem.shoe.image,
-        createdAt: order.date,
-        type: NotificationType.orderUpdate,
-      ),
-    );
-  }
-
   List<T> _readList<T>(
     String key,
     T Function(Map<String, dynamic> json) fromJson,
@@ -250,26 +211,6 @@ class AppStore extends ChangeNotifier {
       return result;
     }
     return result;
-  }
-
-  Future<void> _saveAll() async {
-    await Future.wait([
-      _writeList(_cartKey, _cartItems.map((item) => item.toJson()).toList()),
-      _writeList(_ordersKey, _orders.map((item) => item.toJson()).toList()),
-      _writeList(
-        _notificationsTodayKey,
-        _notificationsToday.map((item) => item.toJson()).toList(),
-      ),
-      _writeList(
-        _notificationsYesterdayKey,
-        _notificationsYesterday.map((item) => item.toJson()).toList(),
-      ),
-      _writeList(
-        _favouritesKey,
-        _favourites.map((item) => item.toJson()).toList(),
-      ),
-    ]);
-    notifyListeners();
   }
 
   Future<void> _saveCart() async {
@@ -305,12 +246,5 @@ class AppStore extends ChangeNotifier {
   Future<void> _writeList(String key, List<Map<String, dynamic>> value) async {
     _prefs ??= await SharedPreferences.getInstance();
     await _prefs!.setString(key, jsonEncode(value));
-  }
-
-  String _generateOrderId(DateTime now) {
-    final String compactDate =
-        '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}';
-    final int sequence = _orders.length + 1;
-    return 'ORD-$compactDate-${sequence.toString().padLeft(3, '0')}';
   }
 }

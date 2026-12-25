@@ -18,7 +18,10 @@ class HomeScreen extends StatelessWidget {
     final shoes = provider.shoes;
     final w = MediaQuery.sizeOf(context).width;
     final side = gutter(w);
-    final shots = shoes.take(4).toList();
+    final gridWidth = w - side * 2;
+    final shots = shoes
+        .take(gridWidth >= 580 && gridWidth < 900 ? 6 : 4)
+        .toList();
     return StoreShell(
       body: Center(
         child: ConstrainedBox(

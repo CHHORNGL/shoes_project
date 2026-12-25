@@ -39,7 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     const PageIntro('On this device', 'YOUR PROFILE.'),
                     const SizedBox(height: 20),
-                    const Text('Save your email for this browser profile.'),
+                    const Text('Save your email on this device.'),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: email,

@@ -28,7 +28,9 @@ createServer(async (request, response) => {
   }
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    const file = resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
+    const assetPath = pathname === '/' ? '/index.html'
+      : pathname === '/favicon.ico' ? '/favicon.png' : pathname;
+    const file = resolve(root, '.' + assetPath);
     if (!file.startsWith(resolve(root) + sep)) {
       response.writeHead(403).end();
       return;

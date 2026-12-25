@@ -26,9 +26,6 @@ void visit(BuildContext context, String route, {Object? arguments}) {
   Navigator.pushNamed(context, route, arguments: arguments);
 }
 
-bool _isCurrentRoute(String? current, String target) =>
-    current == target || current?.startsWith('$target/') == true;
-
 class _DrawerLink extends StatelessWidget {
   const _DrawerLink({
     required this.title,
@@ -215,9 +212,11 @@ class StoreShell extends StatelessWidget {
                       size: 17,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      'PHNOM PENH, CAMBODIA',
-                      style: label.copyWith(color: canvas, letterSpacing: .8),
+                    Flexible(
+                      child: Text(
+                        'PHNOM PENH, CAMBODIA',
+                        style: label.copyWith(color: canvas, letterSpacing: .8),
+                      ),
                     ),
                   ],
                 ),
@@ -284,13 +283,12 @@ class StoreShell extends StatelessWidget {
                               padding: const EdgeInsets.only(right: 4),
                               child: TextButton(
                                 style: TextButton.styleFrom(
-                                  foregroundColor:
-                                      _isCurrentRoute(
-                                        ModalRoute.of(context)?.settings.name,
-                                        e.value,
-                                      )
-                                      ? ink
-                                      : muted,
+                                  backgroundColor:
+                                      ModalRoute.settingsOf(context)?.name ==
+                                          e.value
+                                      ? stone
+                                      : null,
+                                  foregroundColor: ink,
                                   textStyle: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -317,6 +315,8 @@ class StoreShell extends StatelessWidget {
                           icon: ExcludeSemantics(
                             child: Badge(
                               isLabelVisible: count > 0,
+                              backgroundColor: lime,
+                              textColor: ink,
                               label: Text('$count'),
                               child: const Icon(Icons.shopping_bag_outlined),
                             ),
@@ -366,13 +366,14 @@ class StoreFooter extends StatelessWidget {
       spacing: 22,
       runSpacing: 16,
       children: [
-        const Brand(color: canvas),
+        const Brand(color: lime, size: 36),
         Wrap(
           spacing: 8,
           children: [
             for (final e in {
               'Shop all': '/shop',
               'Saved pairs': '/saved',
+              'Shopping bag': '/bag',
               'Orders': '/orders',
             }.entries)
               TextButton(
