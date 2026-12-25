@@ -47,97 +47,91 @@ class _ShoeCardState extends State<ShoeCard> {
       onExit: (_) {
         if (hovering) setState(() => hovering = false);
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Expanded(
-            child: Material(
-              color: hovering
-                  ? Color.alphaBlend(const Color(0x0d202420), surface)
-                  : surface,
-              elevation: raised ? 3 : 0,
-              shadowColor: ink.withValues(alpha: .24),
-              animationDuration: motion(context, 180),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  InkWell(
-                    onTap: openProduct,
-                    child: Semantics(
-                      label: 'View ${shoe.name}',
-                      button: true,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
-                        child: AnimatedScale(
-                          scale: raised ? 1.045 : 1,
-                          duration: motion(context),
-                          curve: Curves.easeOutCubic,
-                          child: ProductPhoto(shoe.image, flightTag: flightTag),
+          ExcludeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: Material(
+                    color: hovering
+                        ? Color.alphaBlend(const Color(0x0d202420), surface)
+                        : surface,
+                    elevation: raised ? 3 : 0,
+                    shadowColor: ink.withValues(alpha: .24),
+                    animationDuration: motion(context, 180),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
+                      child: AnimatedScale(
+                        scale: raised ? 1.045 : 1,
+                        duration: motion(context),
+                        curve: Curves.easeOutCubic,
+                        child: ProductPhoto(shoe.image, flightTag: flightTag),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 12, bottom: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        collectionOf(shoe).toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: label.copyWith(color: muted, fontSize: 9.5),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        shoe.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          height: 1.16,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: IconButton(
-                      tooltip: saved
-                          ? 'Unsave ${shoe.name}'
-                          : 'Save ${shoe.name}',
-                      onPressed: () =>
-                          context.read<AppStore>().toggleFavourite(shoe),
-                      style: IconButton.styleFrom(
-                        backgroundColor: saved ? lime : canvas,
-                        foregroundColor: ink,
-                        minimumSize: const Size(48, 48),
+                      const SizedBox(height: 5),
+                      Text(
+                        money(shoe.price),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                      icon: FeedbackIcon(
-                        saved ? Icons.favorite : Icons.favorite_border,
-                        size: 19,
-                      ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-          InkWell(
-            onTap: openProduct,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 12, bottom: 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    collectionOf(shoe).toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: label.copyWith(color: muted, fontSize: 9.5),
-                  ),
-                  const SizedBox(height: 5),
-                  Semantics(
-                    button: true,
-                    label: 'View ${shoe.name}',
-                    child: Text(
-                      shoe.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        height: 1.16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    money(shoe.price),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
+          Material(
+            type: MaterialType.transparency,
+            child: Semantics(
+              button: true,
+              label: 'View ${shoe.name}',
+              hint: '${collectionOf(shoe)}, ${money(shoe.price)}',
+              child: InkWell(onTap: openProduct),
+            ),
+          ),
+          Positioned(
+            top: 6,
+            right: 6,
+            child: IconButton(
+              tooltip: saved ? 'Unsave ${shoe.name}' : 'Save ${shoe.name}',
+              onPressed: () => context.read<AppStore>().toggleFavourite(shoe),
+              style: IconButton.styleFrom(
+                backgroundColor: saved ? lime : canvas,
+                foregroundColor: ink,
+                minimumSize: const Size(48, 48),
+              ),
+              icon: FeedbackIcon(
+                saved ? Icons.favorite : Icons.favorite_border,
+                size: 19,
               ),
             ),
           ),

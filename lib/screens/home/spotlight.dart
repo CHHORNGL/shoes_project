@@ -259,10 +259,12 @@ class _FloatingShoe extends StatefulWidget {
 }
 
 class _FloatingShoeState extends State<_FloatingShoe> {
-  Offset pointer = Offset.zero;
+  final pointer = ValueNotifier(Offset.zero);
 
-  void aim(Offset target) {
-    if (target != pointer) setState(() => pointer = target);
+  @override
+  void dispose() {
+    pointer.dispose();
+    super.dispose();
   }
 
   @override
@@ -277,20 +279,24 @@ class _FloatingShoeState extends State<_FloatingShoe> {
                   if (event.kind != PointerDeviceKind.mouse) return;
                   final x = event.localPosition.dx / box.maxWidth - .5;
                   final y = event.localPosition.dy / box.maxHeight - .5;
-                  aim(Offset(x * 14, y * 8));
+                  pointer.value = Offset(x * 14, y * 8);
                 }
               : null,
-          onExit: (_) => aim(Offset.zero),
-          child: TweenAnimationBuilder<Offset>(
-            tween: Tween(
-              begin: Offset.zero,
-              end: interactive ? pointer : Offset.zero,
-            ),
-            duration: motion(context, 165),
-            curve: Curves.easeOutCubic,
-            builder: (_, offset, child) => Transform.translate(
-              offset: interactive ? offset : Offset.zero,
-              child: child,
+          onExit: (_) => pointer.value = Offset.zero,
+          child: ValueListenableBuilder<Offset>(
+            valueListenable: pointer,
+            builder: (context, target, shoe) => TweenAnimationBuilder<Offset>(
+              tween: Tween(
+                begin: Offset.zero,
+                end: interactive ? target : Offset.zero,
+              ),
+              duration: motion(context, 165),
+              curve: Curves.easeOutCubic,
+              builder: (_, offset, child) => Transform.translate(
+                offset: interactive ? offset : Offset.zero,
+                child: child,
+              ),
+              child: shoe,
             ),
             child: AnimatedSwitcher(
               duration: motion(context, 220),

@@ -2,7 +2,8 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
+import { promisify } from 'node:util';
+import { brotliCompress, constants, gzip } from 'node:zlib';
 
 const root = fileURLToPath(new URL('../build/web/', import.meta.url));
 const port = Number(process.env.PORT || 8432);
@@ -13,6 +14,17 @@ const types = {
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg',
 };
 const compressed = new Map();
+const encodeGzip = promisify(gzip);
+const encodeBrotli = promisify(brotliCompress);
+
+function preferredEncoding(header = '') {
+  const weights = new Map(header.toLowerCase().split(',').map(token => {
+    const [name, quality = '1'] = token.trim().split(/\s*;\s*q=/);
+    return [name, Number(quality)];
+  }));
+  return ['br', 'gzip'].filter(name => weights.get(name) > 0)
+    .sort((a, b) => weights.get(b) - weights.get(a))[0];
+}
 
 try {
   await stat(resolve(root, 'index.html'));
@@ -41,16 +53,31 @@ createServer(async (request, response) => {
     const headers = { 'Content-Type': types[ext] || 'application/octet-stream',
       'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'credentialless',
       'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' };
+    const tag = `W/"${entry.size}-${entry.mtimeMs}"`;
+    headers.ETag = tag;
+    if (request.headers['if-none-match'] === tag) {
+      response.writeHead(304, headers).end();
+      return;
+    }
     let data;
-    if (/\bgzip\b/.test(request.headers['accept-encoding'] || '') &&
-        ['.js','.mjs','.wasm','.json','.html','.ttf','.otf'].includes(ext)) {
-      let cached = compressed.get(file);
+    const encoding = preferredEncoding(request.headers['accept-encoding']);
+    if (encoding && ['.js','.mjs','.wasm','.json','.html','.ttf','.otf'].includes(ext)) {
+      const key = file + ':' + encoding;
+      let cached = compressed.get(key);
       if (!cached || cached.modified !== entry.mtimeMs) {
-        cached = { modified: entry.mtimeMs, bytes: gzipSync(await readFile(file)) };
-        compressed.set(file, cached);
+        const bytes = readFile(file).then(input => encoding === 'br'
+          ? encodeBrotli(input, {params: {[constants.BROTLI_PARAM_QUALITY]: 4}})
+          : encodeGzip(input));
+        cached = { modified: entry.mtimeMs, bytes };
+        compressed.set(key, cached);
       }
-      data = cached.bytes;
-      headers['Content-Encoding'] = 'gzip';
+      try {
+        data = await cached.bytes;
+      } catch (error) {
+        if (compressed.get(key) === cached) compressed.delete(key);
+        throw error;
+      }
+      headers['Content-Encoding'] = encoding;
     } else {
       data = await readFile(file);
     }

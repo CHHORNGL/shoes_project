@@ -24,6 +24,17 @@ class _DetailsScreenState extends State<DetailsScreen> {
   Timer? feedbackTimer;
 
   @override
+  void didUpdateWidget(DetailsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.shoe.name != widget.shoe.name ||
+        (selected != null && !widget.shoe.sizes.contains(selected))) {
+      feedbackTimer?.cancel();
+      selected = null;
+      justAdded = false;
+    }
+  }
+
+  @override
   void dispose() {
     feedbackTimer?.cancel();
     super.dispose();

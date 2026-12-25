@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shoes_project/main.dart';
+import 'package:shoes_project/data/shoe_data.dart';
+import 'package:shoes_project/models/shoe.dart';
+import 'package:shoes_project/screens/details/details_screen.dart';
 import 'package:shoes_project/state/app_store.dart';
 import 'package:shoes_project/state/shoe_provider.dart';
 import 'package:shoes_project/widgets/shoe_card.dart';
@@ -41,6 +44,34 @@ void main() {
     });
   }
 
+  testWidgets('inventory refresh clears an unavailable size on open details', (
+    tester,
+  ) async {
+    await store.resetForTesting();
+    Future<void> show(Shoe shoe) async {
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppStore>.value(
+          value: store,
+          child: MaterialApp(home: DetailsScreen(shoe: shoe)),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final shoe = shoes.first;
+    await show(shoe);
+    await tester.ensureVisible(find.text('40'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('40'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add to bag'), findsOneWidget);
+    await show(
+      Shoe(name: shoe.name, image: shoe.image, price: shoe.price, sizes: [41]),
+    );
+    expect(find.text('Select a size to add'), findsOneWidget);
+    expect(store.cartItems, isEmpty);
+  });
+
   testWidgets(
     'catalog product action opens details and supports back navigation',
     (tester) async {
@@ -60,6 +91,28 @@ void main() {
       expect(find.text('Select size'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
+  );
+
+  testWidgets(
+    'native product navigation returns to the collection',
+    (tester) async {
+      await start(tester, '/shop', 390);
+      await tester.tap(find.bySemanticsLabel('View Nike Jordan').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Select size'), findsOneWidget);
+      if (Theme.of(tester.element(find.text('Select size'))).platform ==
+          TargetPlatform.iOS) {
+        await tester.dragFrom(const Offset(1, 340), const Offset(330, 0));
+      } else {
+        await tester.binding.handlePopRoute();
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('ALL SHOES.'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
   );
 
   testWidgets('the selected card photo travels into the detail page', (

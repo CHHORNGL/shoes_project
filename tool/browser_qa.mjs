@@ -20,9 +20,10 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   for (const [name, width, height] of [
-    ['desktop', 1440, 900], ['tablet', 768, 1024], ['mobile', 390, 844],
+    ['desktop', 1440, 900], ...(stage === 'after' ? [['laptop', 1280, 720]] : []),
+    ['tablet', 768, 1024], ['mobile', 390, 844],
   ]) {
-    await page.setViewport({width, height, deviceScaleFactor: 1, hasTouch: name !== 'desktop'});
+    await page.setViewport({width, height, deviceScaleFactor: 1, hasTouch: ['tablet','mobile'].includes(name)});
     await page.goto(base, {waitUntil: 'domcontentloaded'});
     await page.waitForFunction(() => performance.getEntriesByName('storefront-first-frame').length > 0);
     await page.waitForSelector('::-p-aria(Next featured shoe)');
@@ -142,6 +143,46 @@ try {
     await wait('BASKETBALL.');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     console.log('Landscape navigation passed');
+
+    await page.setViewport({width: 1280, height: 720, hasTouch: false});
+    for (const reduced of [false, true]) {
+      await page.emulateMediaFeatures([{name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference'}]);
+      await page.mouse.move(0, 0);
+      await navigate('/');
+      await wait('View Nike Jordan');
+      await new Promise(done => setTimeout(done, 1700));
+      const hero = await find('View Nike Jordan', true);
+      const {model} = await session.send('DOM.getBoxModel', {backendNodeId: hero.backendDOMNodeId});
+      const [left, top, , , right, bottom] = model.border;
+      const clip = {x: Math.round((left + right) / 2 - 80), y: Math.round((top + bottom) / 2 - 60), width: 160, height: 120};
+      const resting = await page.screenshot({clip});
+      await page.mouse.move(right - 14, top + 12);
+      await new Promise(done => setTimeout(done, 350));
+      const hovered = await page.screenshot({clip});
+      assert.equal(Buffer.from(resting).equals(Buffer.from(hovered)), reduced,
+        'Laptop parallax follows the browser motion preference');
+      // Sample the browser frame clock during the forward transition.
+      const cadence = reduced ? null : page.evaluate(() => new Promise(done => {
+        const gaps = [];
+        const start = performance.now();
+        let previous;
+        function sample(now) {
+          if (previous !== undefined) gaps.push(now - previous);
+          previous = now;
+          if (now - start < 800) return requestAnimationFrame(sample);
+          gaps.sort((a, b) => a - b);
+          done({samples: gaps.length, medianMs: gaps[Math.floor(gaps.length / 2)],
+            p95Ms: gaps[Math.floor(gaps.length * .95)], over50Ms: gaps.filter(ms => ms > 50).length});
+        }
+        requestAnimationFrame(sample);
+      }));
+      await activate('View Nike Jordan');
+      await wait('Zoom product image');
+      if (cadence) console.log('Chrome frame intervals during product navigation', await cadence);
+      await activate('Back');
+      await wait('Next featured shoe');
+    }
+    console.log('Laptop parallax, reduced-motion stillness and forward/back navigation passed');
   }
   assert.deepEqual(errors, []);
 } finally {
