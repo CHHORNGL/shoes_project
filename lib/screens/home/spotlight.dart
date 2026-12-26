@@ -125,6 +125,27 @@ class _SpotlightState extends State<Spotlight> {
                       ),
                     ),
                   ),
+                  if (list.length > 1)
+                    Positioned(
+                      top: 16,
+                      right: side,
+                      child: ExcludeSemantics(
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < list.length; i++)
+                              AnimatedContainer(
+                                duration: motion(context, 180),
+                                width: i == active ? 26 : 10,
+                                height: 3,
+                                margin: const EdgeInsets.only(left: 4),
+                                color: i == active
+                                    ? ink
+                                    : ink.withValues(alpha: .25),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                   Positioned(
                     left: stacked ? side : 30,
                     right: stacked ? side : 30,
@@ -340,7 +361,8 @@ class _CourtArtwork extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xffe9eccd), Color(0xffc2d1ab)],
+          colors: [Color(0xfff2f2d6), Color(0xffdce5bc), Color(0xffb1c2a0)],
+          stops: [0, .54, 1],
         ).createShader(bounds),
     );
     c.save();

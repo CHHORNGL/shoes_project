@@ -7,8 +7,7 @@ import '../../widgets/store_shell.dart';
 import '../../widgets/store_style.dart';
 
 class FavouriteScreen extends StatelessWidget {
-  const FavouriteScreen({super.key, this.onBackToHome});
-  final VoidCallback? onBackToHome;
+  const FavouriteScreen({super.key});
   @override
   Widget build(BuildContext context) {
     final shoes = context.watch<AppStore>().favourites;
@@ -22,7 +21,12 @@ class FavouriteScreen extends StatelessWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(side, 32, side, 20),
-                  child: const PageIntro('Your collection', 'SAVED PAIRS.'),
+                  child: PageIntro(
+                    shoes.isEmpty
+                        ? 'Your collection'
+                        : '${shoes.length} saved ${shoes.length == 1 ? "pair" : "pairs"}',
+                    'SAVED PAIRS.',
+                  ),
                 ),
               ),
               if (shoes.isEmpty)

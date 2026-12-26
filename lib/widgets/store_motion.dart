@@ -17,7 +17,7 @@ class StoreEntrance extends StatefulWidget {
     required this.child,
     this.visible = true,
     this.delayMs = 0,
-    this.distance = 9,
+    this.distance = 7,
   });
 
   final Widget child;
@@ -36,7 +36,7 @@ class _StoreEntranceState extends State<StoreEntrance> {
   Widget build(BuildContext context) {
     final reduced = prefersReducedMotion(context);
     entered = entered || widget.visible || reduced;
-    const travelMs = 300;
+    const travelMs = 240;
     final total = travelMs + widget.delayMs;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: entered ? 1 : 0),
@@ -48,7 +48,7 @@ class _StoreEntranceState extends State<StoreEntrance> {
         return Transform.translate(
           offset: Offset(0, widget.distance * (1 - progress)),
           child: Opacity(
-            opacity: .66 + .34 * progress,
+            opacity: .82 + .18 * progress,
             alwaysIncludeSemantics: true,
             child: child,
           ),

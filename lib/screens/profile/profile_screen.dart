@@ -39,7 +39,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     const PageIntro('On this device', 'YOUR PROFILE.'),
                     const SizedBox(height: 20),
-                    const Text('Save your email on this device.'),
+                    Text(
+                      store.isLoggedIn
+                          ? 'Your email is saved on this device.'
+                          : 'Save your email on this device.',
+                    ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: email,
@@ -47,6 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       autofillHints: const [AutofillHints.email],
                       decoration: const InputDecoration(
                         labelText: 'Email address',
+                        prefixIcon: Icon(Icons.alternate_email),
                       ),
                       validator: (v) =>
                           RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
@@ -81,6 +86,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     }.entries)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
+                        leading: Icon(switch (e.value) {
+                          '/saved' => Icons.favorite_border,
+                          '/orders' => Icons.receipt_long_outlined,
+                          _ => Icons.notifications_none,
+                        }, color: olive),
                         title: Text(e.key),
                         trailing: const Icon(Icons.north_east, size: 17),
                         onTap: () => visit(context, e.value),

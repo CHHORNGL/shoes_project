@@ -12,6 +12,7 @@ class AppStore extends ChangeNotifier {
   AppStore._();
 
   static final AppStore instance = AppStore._();
+  static const double flatRateShipping = 20.90;
 
   static const String _cartKey = 'cart_items';
   static const String _ordersKey = 'orders';

@@ -8,15 +8,17 @@ import '../../widgets/store_shell.dart';
 import '../../widgets/store_style.dart';
 
 class CartScreen extends StatelessWidget {
-  const CartScreen({super.key, this.onBackToHome});
-  final VoidCallback? onBackToHome;
+  const CartScreen({super.key});
   @override
   Widget build(BuildContext context) {
     final store = context.watch<AppStore>();
     final w = MediaQuery.sizeOf(context).width;
     final side = gutter(w);
     final items = Column(
-      children: [for (final item in store.cartItems) _BagRow(item: item)],
+      children: [
+        for (final item in store.cartItems)
+          _BagRow(key: ObjectKey(item), item: item),
+      ],
     );
     final summary = Container(
       color: stone,
@@ -41,14 +43,15 @@ class CartScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Shipping shown at checkout.',
-            style: TextStyle(color: muted),
+          Text(
+            'Flat-rate shipping: ${money(AppStore.flatRateShipping)}',
+            style: const TextStyle(color: muted),
           ),
           const SizedBox(height: 22),
           StoreAction(
             'Review checkout',
             () => visit(context, '/checkout', arguments: '/bag'),
+            icon: Icons.arrow_forward,
           ),
         ],
       ),
@@ -73,7 +76,8 @@ class CartScreen extends StatelessWidget {
                         'Shop footwear',
                         () => visit(context, '/shop'),
                       )
-                    else if (w >= 820)
+                    else if (w >= 820 &&
+                        MediaQuery.textScalerOf(context).scale(16) < 24)
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -99,7 +103,7 @@ class CartScreen extends StatelessWidget {
 }
 
 class _BagRow extends StatelessWidget {
-  const _BagRow({required this.item});
+  const _BagRow({super.key, required this.item});
   final CartItem item;
   @override
   Widget build(BuildContext context) {
@@ -114,7 +118,7 @@ class _BagRow extends StatelessWidget {
               height: 88,
               child: ColoredBox(
                 color: stone,
-                child: ProductPhoto(item.shoe.image),
+                child: ProductPhoto(item.shoe.image, flightTag: item),
               ),
             ),
             const SizedBox(width: 12),
@@ -123,7 +127,11 @@ class _BagRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   InkWell(
-                    onTap: () => visit(context, productRoute(item.shoe)),
+                    onTap: () => visit(
+                      context,
+                      productRoute(item.shoe),
+                      arguments: item,
+                    ),
                     child: Text(
                       item.shoe.name,
                       style: const TextStyle(
@@ -136,6 +144,14 @@ class _BagRow extends StatelessWidget {
                     'Size ${item.size}   /   ${money(item.shoe.price)} each',
                     style: const TextStyle(color: muted),
                   ),
+                  if (item.quantity > 1)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        money(item.shoe.price * item.quantity),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [

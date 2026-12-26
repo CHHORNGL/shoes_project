@@ -20,10 +20,10 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   for (const [name, width, height] of [
-    ['desktop', 1440, 900], ...(stage === 'after' ? [['laptop', 1280, 720]] : []),
+    ['desktop', 1440, 900], ...(stage === 'after' ? [['ultrawide', 2560, 1080], ['laptop', 1280, 720], ['small-phone', 320, 568]] : []),
     ['tablet', 768, 1024], ['mobile', 390, 844],
   ]) {
-    await page.setViewport({width, height, deviceScaleFactor: 1, hasTouch: ['tablet','mobile'].includes(name)});
+    await page.setViewport({width, height, deviceScaleFactor: 1, hasTouch: ['tablet','mobile','small-phone'].includes(name)});
     await page.goto(base, {waitUntil: 'domcontentloaded'});
     await page.waitForFunction(() => performance.getEntriesByName('storefront-first-frame').length > 0);
     await page.waitForSelector('::-p-aria(Next featured shoe)');
@@ -78,6 +78,7 @@ try {
     await activate('Open menu');
     await activate('Running');
     await wait('RUNNING.');
+    await page.screenshot({path: resolve(directory, 'catalog-mobile.png')});
     console.log('Touch-width drawer opened the running collection');
     await page.setViewport({width: 1440, height: 900});
     await navigate('/');
@@ -89,10 +90,12 @@ try {
     await activate('40');
     await activate('Save pair');
     await wait('Remove from saved');
+    await page.screenshot({path: resolve(directory, 'details.png')});
     await activate('Add to bag');
     await activate('View bag');
     await activate('Increase quantity');
     await wait('Shopping bag (2)');
+    await page.screenshot({path: resolve(directory, 'bag.png')});
     await activate('Review checkout');
     await wait('Online payment unavailable');
     await wait('$358.40');
@@ -102,6 +105,7 @@ try {
     await wait('$358.40');
     await activate('Saved pairs');
     await wait('Unsave Nike Air Max');
+    await page.screenshot({path: resolve(directory, 'saved.png')});
     console.log('Featured shoe, zoom, size, favourites, quantity, checkout and reload passed');
     await activate('Shopping bag (2)');
     await activate('Decrease quantity');
@@ -122,6 +126,12 @@ try {
     await activate('Clear filters');
     await wait('8 pairs');
     console.log('Keyboard search, combined filters and reset passed');
+    await activate('Profile');
+    await wait('YOUR PROFILE.');
+    await page.screenshot({path: resolve(directory, 'profile.png')});
+    await activate('Order history');
+    await wait('No orders yet.');
+    console.log('Profile navigation and empty order history passed');
     await navigate('/');
     let reachedCollection = false;
     for (let i = 0; i < 24; i++) {

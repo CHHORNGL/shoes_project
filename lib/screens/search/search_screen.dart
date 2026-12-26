@@ -205,7 +205,18 @@ class _SearchScreenState extends State<SearchScreen> {
                             ),
                           ],
                         ),
-                      if (result.isEmpty && !provider.isLoading)
+                      if (shoes.isEmpty &&
+                          !provider.isLoading &&
+                          provider.errorMessage == null)
+                        EmptyPanel(
+                          'The catalog is empty.',
+                          'Check back for the next collection.',
+                          'Refresh catalog',
+                          provider.loadShoes,
+                        )
+                      else if (result.isEmpty &&
+                          shoes.isNotEmpty &&
+                          !provider.isLoading)
                         EmptyPanel(
                           'No pairs found.',
                           'Try another name, category or size.',

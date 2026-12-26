@@ -14,6 +14,7 @@ class ShoeProvider extends ChangeNotifier {
 
   List<Shoe> get shoes => List.unmodifiable(_shoes);
   bool isLoading = false;
+  bool hasLiveCatalog = false;
   String? errorMessage;
 
   Future<void> loadShoes() async {
@@ -27,14 +28,10 @@ class ShoeProvider extends ChangeNotifier {
       _shoes
         ..clear()
         ..addAll(fetchedShoes);
+      hasLiveCatalog = true;
       errorMessage = null;
     } catch (_) {
-      if (_shoes.isEmpty) {
-        _shoes
-          ..clear()
-          ..addAll(getSeedShoes());
-      }
-      errorMessage = 'Catalog refresh unavailable. Showing saved footwear.';
+      errorMessage = 'Catalog refresh unavailable.';
     } finally {
       isLoading = false;
       notifyListeners();

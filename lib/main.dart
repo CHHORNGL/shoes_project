@@ -128,7 +128,7 @@ class MyApp extends StatelessWidget {
       ),
       transitionDuration: reduced
           ? Duration.zero
-          : Duration(milliseconds: productFlight ? 330 : 200),
+          : Duration(milliseconds: productFlight ? 330 : 180),
       reverseTransitionDuration: Duration(
         milliseconds: reduced
             ? 0
@@ -139,7 +139,11 @@ class MyApp extends StatelessWidget {
       transitionsBuilder: (context, animation, _, child) {
         if (prefersReducedMotion(context)) return child;
         return FadeTransition(
-          opacity: animation.drive(CurveTween(curve: Curves.easeOutCubic)),
+          opacity: animation.drive(
+            CurveTween(
+              curve: productFlight ? Curves.easeOutCubic : Curves.easeOutQuad,
+            ),
+          ),
           child: child,
         );
       },
@@ -154,12 +158,19 @@ class _ProductPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final catalog = context.watch<ShoeProvider>();
     final store = context.watch<AppStore>();
-    final item = [
-      ...catalog.shoes,
-      ...store.favourites,
-      ...store.cartItems.map((i) => i.shoe),
-    ].where((s) => s.name == name).firstOrNull;
-    if (item != null) return DetailsScreen(shoe: item);
+    final current = catalog.shoes.where((s) => s.name == name).firstOrNull;
+    final item =
+        current ??
+        [
+          ...store.favourites,
+          ...store.cartItems.map((i) => i.shoe),
+        ].where((s) => s.name == name).firstOrNull;
+    if (item != null) {
+      return DetailsScreen(
+        shoe: item,
+        available: current != null || !catalog.hasLiveCatalog,
+      );
+    }
     if (catalog.isLoading) {
       return const StoreShell(body: LoadingProduct());
     }

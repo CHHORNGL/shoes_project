@@ -317,7 +317,18 @@ class StoreShell extends StatelessWidget {
                               isLabelVisible: count > 0,
                               backgroundColor: lime,
                               textColor: ink,
-                              label: Text('$count'),
+                              label: AnimatedSwitcher(
+                                duration: motion(context, 170),
+                                transitionBuilder: (child, animation) =>
+                                    ScaleTransition(
+                                      scale: animation,
+                                      child: child,
+                                    ),
+                                child: Text(
+                                  count > 99 ? '99+' : '$count',
+                                  key: ValueKey(count),
+                                ),
+                              ),
                               child: const Icon(Icons.shopping_bag_outlined),
                             ),
                           ),

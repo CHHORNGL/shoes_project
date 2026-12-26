@@ -20,6 +20,7 @@ class ShoeCard extends StatefulWidget {
 
 class _ShoeCardState extends State<ShoeCard> {
   bool hovering = false;
+  bool pressed = false;
   // Each occurrence has its own tag, including the same shoe in other grids.
   final flightTag = Object();
 
@@ -59,16 +60,27 @@ class _ShoeCardState extends State<ShoeCard> {
                     color: hovering
                         ? Color.alphaBlend(const Color(0x0d202420), surface)
                         : surface,
+                    borderRadius: BorderRadius.circular(10),
+                    clipBehavior: Clip.antiAlias,
                     elevation: raised ? 3 : 0,
                     shadowColor: ink.withValues(alpha: .24),
                     animationDuration: motion(context, 180),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
-                      child: AnimatedScale(
-                        scale: raised ? 1.045 : 1,
-                        duration: motion(context),
-                        curve: Curves.easeOutCubic,
-                        child: ProductPhoto(shoe.image, flightTag: flightTag),
+                    child: DecoratedBox(
+                      decoration: photoSurface(surface),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
+                        child: AnimatedScale(
+                          scale: prefersReducedMotion(context)
+                              ? 1
+                              : pressed
+                              ? .975
+                              : raised
+                              ? 1.045
+                              : 1,
+                          duration: motion(context),
+                          curve: Curves.easeOutCubic,
+                          child: ProductPhoto(shoe.image, flightTag: flightTag),
+                        ),
                       ),
                     ),
                   ),
@@ -82,7 +94,7 @@ class _ShoeCardState extends State<ShoeCard> {
                         collectionOf(shoe).toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: label.copyWith(color: muted, fontSize: 9.5),
+                        style: label.copyWith(color: muted, fontSize: 10.5),
                       ),
                       const SizedBox(height: 5),
                       Text(
@@ -90,7 +102,8 @@ class _ShoeCardState extends State<ShoeCard> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 17,
+                          letterSpacing: -.25,
                           height: 1.16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -115,7 +128,11 @@ class _ShoeCardState extends State<ShoeCard> {
               button: true,
               label: 'View ${shoe.name}',
               hint: '${collectionOf(shoe)}, ${money(shoe.price)}',
-              child: InkWell(onTap: openProduct),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onHighlightChanged: (down) => setState(() => pressed = down),
+                onTap: openProduct,
+              ),
             ),
           ),
           Positioned(
@@ -183,7 +200,7 @@ class ShoeGrid extends StatelessWidget {
           return StoreEntrance(
             key: ObjectKey(shoes[i]),
             visible: visible,
-            delayMs: (i % columns) * 42,
+            delayMs: (i % columns) * 30,
             child: ShoeCard(shoe: shoes[i]),
           );
         },

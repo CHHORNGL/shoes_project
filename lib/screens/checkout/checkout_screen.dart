@@ -12,7 +12,7 @@ class CheckoutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = context.watch<AppStore>();
     final width = MediaQuery.sizeOf(context).width;
-    const shipping = 20.90;
+    const shipping = AppStore.flatRateShipping;
     final subtotal = store.totalPrice();
     final items = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +67,7 @@ class CheckoutScreen extends StatelessWidget {
           Text('Order summary', style: display(32, color: canvas)),
           const SizedBox(height: 16),
           _total('Subtotal', subtotal),
-          _total('Shipping', shipping),
+          _total('Flat-rate shipping', shipping),
           const Divider(color: Color(0xff555a52), height: 24),
           _total('Order total', subtotal + shipping, emphasis: true),
           const SizedBox(height: 24),

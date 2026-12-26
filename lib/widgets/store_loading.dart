@@ -27,7 +27,16 @@ class LoadingCard extends StatelessWidget {
     child: const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: _Bone(width: double.infinity)),
+        Expanded(
+          child: SizedBox.expand(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: stone,
+                borderRadius: BorderRadius.all(Radius.circular(10)),
+              ),
+            ),
+          ),
+        ),
         SizedBox(height: 12),
         _Bone(width: 64, height: 8),
         SizedBox(height: 8),

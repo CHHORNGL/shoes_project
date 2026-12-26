@@ -11,8 +11,9 @@ import '../../widgets/store_shell.dart';
 import '../../widgets/store_style.dart';
 
 class DetailsScreen extends StatefulWidget {
-  const DetailsScreen({super.key, required this.shoe});
+  const DetailsScreen({super.key, required this.shoe, this.available = true});
   final Shoe shoe;
+  final bool available;
   @override
   State<DetailsScreen> createState() => _DetailsScreenState();
 }
@@ -26,7 +27,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
   @override
   void didUpdateWidget(DetailsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.shoe.name != widget.shoe.name ||
+    if (!widget.available ||
+        oldWidget.shoe.name != widget.shoe.name ||
         (selected != null && !widget.shoe.sizes.contains(selected))) {
       feedbackTimer?.cancel();
       selected = null;
@@ -42,7 +44,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
   void addToBag() {
     final size = selected;
-    if (size == null) return;
+    if (size == null || !widget.available) return;
     context.read<AppStore>().addToCart(widget.shoe, size);
     feedbackTimer?.cancel();
     setState(() => justAdded = true);
@@ -90,7 +92,9 @@ class _DetailsScreenState extends State<DetailsScreen> {
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
         ),
         const SizedBox(height: 8),
-        if (sizes.isEmpty)
+        if (!widget.available)
+          const Text('This pair is no longer in the collection.')
+        else if (sizes.isEmpty)
           const Text('Sizes are currently unavailable.')
         else
           Wrap(
@@ -110,7 +114,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
           ),
         const SizedBox(height: 22),
         StoreAction(
-          selected == null ? 'Select a size to add' : 'Add to bag',
+          !widget.available || sizes.isEmpty
+              ? 'Currently unavailable'
+              : selected == null
+              ? 'Select a size to add'
+              : 'Add to bag',
           selected == null ? null : addToBag,
           icon: justAdded ? Icons.check : Icons.shopping_bag_outlined,
         ),
@@ -124,8 +132,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
     );
     final image = AspectRatio(
       aspectRatio: 1.28,
-      child: ColoredBox(
-        color: stone,
+      child: DecoratedBox(
+        decoration: photoSurface(stone),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -188,7 +196,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
                       },
                     ),
                     const SizedBox(height: 14),
-                    if (w >= 800)
+                    if (w >= 800 &&
+                        MediaQuery.textScalerOf(context).scale(16) < 24)
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

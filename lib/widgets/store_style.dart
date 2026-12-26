@@ -10,6 +10,19 @@ const muted = Color(0xff666960);
 const hairline = Color(0xffe3e0d7);
 const canvas = Color(0xfffbf9f3);
 
+BoxDecoration photoSurface(Color tone) => BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color.lerp(tone, canvas, .56)!,
+      tone,
+      Color.lerp(tone, olive, .13)!,
+    ],
+  ),
+  borderRadius: BorderRadius.circular(10),
+);
+
 TextStyle display(double size, {Color color = ink}) => TextStyle(
   fontFamily: 'Track',
   fontStyle: FontStyle.italic,
@@ -82,7 +95,7 @@ class StoreAction extends StatelessWidget {
       backgroundColor: light ? lime : ink,
       foregroundColor: light ? ink : Colors.white,
       minimumSize: const Size(48, 48),
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
       shape: const StadiumBorder(),
       textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
       animationDuration: motion(context, 140),
@@ -180,7 +193,18 @@ class PageIntro extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(eyebrow.toUpperCase(), style: label.copyWith(color: muted)),
+      Row(
+        children: [
+          const SizedBox(width: 22, height: 3, child: ColoredBox(color: olive)),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(
+              eyebrow.toUpperCase(),
+              style: label.copyWith(color: muted),
+            ),
+          ),
+        ],
+      ),
       const SizedBox(height: 8),
       Semantics(
         header: true,
@@ -207,36 +231,43 @@ class EmptyPanel extends StatelessWidget {
   final String title, message, action;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 44),
-    child: Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: '$title $message',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Semantics(
-            header: true,
-            label: title,
-            child: ExcludeSemantics(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 24,
+  Widget build(BuildContext context) => StoreEntrance(
+    distance: 5,
+    child: Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 20 : 32),
+      decoration: const BoxDecoration(
+        color: stone,
+        border: Border(left: BorderSide(color: olive, width: 3)),
+      ),
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              label: title,
+              child: ExcludeSemantics(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 24,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Semantics(
-            label: message,
-            child: ExcludeSemantics(child: Text(message)),
-          ),
-          const SizedBox(height: 20),
-          StoreAction(action, onTap),
-        ],
+            const SizedBox(height: 8),
+            Semantics(
+              label: message,
+              child: ExcludeSemantics(child: Text(message)),
+            ),
+            const SizedBox(height: 20),
+            StoreAction(action, onTap),
+          ],
+        ),
       ),
     ),
   );

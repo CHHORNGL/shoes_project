@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shoes_project/services/shoe_api_service.dart';
 import 'package:shoes_project/state/app_store.dart';
+import 'package:shoes_project/state/shoe_provider.dart';
 import 'package:shoes_project/data/shoe_data.dart';
 
 void main() {
@@ -47,6 +48,40 @@ void main() {
     expect(posted?['sizes'], '39,41');
     expect(posted?['name'], 'API runner');
   });
+
+  test(
+    'empty inventory survives a failed refresh and recovers on retry',
+    () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      var available = true;
+      var inventory = <Map<String, dynamic>>[];
+      server.listen((request) async {
+        request.response.statusCode = available ? 200 : 503;
+        request.response.write(jsonEncode(inventory));
+        await request.response.close();
+      });
+      final catalog = ShoeProvider(
+        apiService: ShoeApiService(baseUrl: 'http://127.0.0.1:${server.port}'),
+      );
+      addTearDown(catalog.dispose);
+      expect(catalog.shoes, isNotEmpty);
+      await catalog.loadShoes();
+      expect(catalog.errorMessage, isNull);
+      expect(catalog.shoes, isEmpty);
+
+      available = false;
+      await catalog.loadShoes();
+      expect(catalog.errorMessage, isNotNull);
+      expect(catalog.shoes, isEmpty);
+      expect(catalog.hasLiveCatalog, isTrue);
+      available = true;
+      inventory = [shoes.last.toJson()];
+      await catalog.loadShoes();
+      expect(catalog.errorMessage, isNull);
+      expect(catalog.shoes.single.name, shoes.last.name);
+    },
+  );
 
   test('damaged local records leave other saved pairs available', () async {
     final store = AppStore.instance;

@@ -44,9 +44,11 @@ class HomeScreen extends StatelessWidget {
                       const Expanded(
                         child: PageIntro('Selected footwear', 'THE ROTATION.'),
                       ),
-                      TextButton(
+                      TextButton.icon(
                         onPressed: () => visit(context, '/shop'),
-                        child: const Text('View all'),
+                        label: const Text('View all'),
+                        iconAlignment: IconAlignment.end,
+                        icon: const Icon(Icons.east, size: 18),
                       ),
                     ],
                   ),
